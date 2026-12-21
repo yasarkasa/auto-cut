@@ -1,0 +1,2 @@
+python3 evaluation/check_leakage.py --candidates data/derived/dev/units_dev.jsonl --feature-columns results/v2/columns.json --pred 'results/v2/predictions/*.jsonl'
+leakage checks passed (21802 candidates, 714297 prediction rows)

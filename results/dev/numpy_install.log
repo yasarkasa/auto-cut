@@ -1,0 +1,6 @@
+Collecting numpy==2.3.5
+  Downloading numpy-2.3.5-cp312-cp312-macosx_14_0_arm64.whl.metadata (62 kB)
+Downloading numpy-2.3.5-cp312-cp312-macosx_14_0_arm64.whl (5.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.1/5.1 MB 2.8 MB/s  0:00:02
+Installing collected packages: numpy
+Successfully installed numpy-2.3.5

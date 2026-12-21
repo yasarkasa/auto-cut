@@ -1,0 +1,7 @@
+condition,dev123_all_early,dev123_all_audio,dev123_all_text,dev123_all_late,mecra2_all_cutback+early,mecra2_residual_early,mecra12_all_cutback+early
+clean,98.22,104.66,166.7,107.32,77.12,77.12,74.67
+text_missing,104.66,104.66,,104.66,76.2,76.2,75.84
+text_small_asr,100.11,104.66,167.04,107.76,78.38,78.38,75.65
+text_plain_whisper,98.85,104.66,166.7,107.41,77.04,77.04,74.59
+text_shuffled,99.22,104.66,166.7,107.02,76.75,76.75,74.46
+audio_noise_10db,134.2,142.92,166.7,141.93,94.44,94.44,82.67

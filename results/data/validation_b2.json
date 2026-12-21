@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "transcripts": 24,
+  "matched_units_and_predictions": 35742,
+  "test_outcomes": "sealed",
+  "stages": {
+    "recut_with_fillers": {
+      "seconds": 1105.3348,
+      "rtf": 0.038511
+    },
+    "plain": {
+      "seconds": 581.0743,
+      "rtf": 0.020245
+    },
+    "small": {
+      "seconds": 428.4347,
+      "rtf": 0.014927
+    },
+    "decode": {
+      "seconds": 10.7983,
+      "rtf": 0.000376
+    }
+  }
+}

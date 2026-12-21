@@ -1,0 +1,11 @@
+scope,condition,repeat,runs,max_abs_diff
+dev123,text_missing,0,20,0.0
+mecra2,text_missing,0,25,0.0
+dev123,text_small_asr,0,35,0.0
+mecra2,text_small_asr,0,40,0.0
+dev123,text_plain_whisper,0,35,0.0
+mecra2,text_plain_whisper,0,40,0.0
+dev123,audio_noise_10db,0,35,0.0
+mecra2,audio_noise_10db,0,40,0.0
+dev123,text_shuffled,0,35,0.0
+mecra2,text_shuffled,0,40,0.0

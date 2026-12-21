@@ -1,0 +1,4 @@
+held_out,train,dur_max_s,rms_max,train_errors
+mecra1,mecra2|mecra3,0.0,0.0,1932
+mecra2,mecra1|mecra3,0.0,0.0,1578
+mecra3,mecra1|mecra2,0.0,0.0,1286

@@ -1,0 +1,2 @@
+python3 evaluation/score.py --split dev --candidates data/derived/dev/units_all_mecra2.jsonl --durations data/derived/dev/durations.json --pred 'results/v2/predictions/*.jsonl' --out results/v2/eval/mecra2 --boot 2000 --seed 0 --reference 'cutback|clean|seed0'
+wrote results/v2/eval/mecra2/scores_dev.csv (43 runs, 6907 candidates)

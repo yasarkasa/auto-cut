@@ -1,0 +1,5 @@
+episode,units,ambiguous,in_content_cut,scored,cut,cut_rate,word_scored,word_cut,word_cut_rate,voiced_gap_scored,voiced_gap_cut,voiced_gap_cut_rate,top30_cut_words
+mecra1,6227,438,548,5241,466,0.088914,4991,408,0.081747,250,58,0.232,bir:30|ve:21|o:16|eee:12|bu:11|hani:10|çok:9|yani:8|abi:8|ama:7|şey:7|daha:7|böyle:7|ki:7|her:6|aynen:6|ben:5|ya:5|evet:5|şimdi:4|onu:4|çünkü:4|hiç:4|de:4|gerçekten:3|direkt:3|ne:3|işte:3|gibi:3|filmin:3
+mecra2,8303,697,699,6907,820,0.11872,6632,736,0.110977,275,84,0.305455,bu:34|bir:32|ve:32|hani:21|çok:21|eee:18|o:18|ama:15|yani:14|şey:13|ben:12|böyle:12|çünkü:12|mesela:10|işte:9|da:8|ki:8|evet:8|film:8|aynen:7|daha:7|tüm:7|ne:6|aslında:6|filmin:6|şu:6|bence:5|ya:5|galiba:5|hem:5
+mecra3,7272,464,1685,5123,1112,0.21706,4999,1054,0.210842,124,58,0.467742,bir:50|ve:34|bu:31|o:29|daha:27|ama:24|eee:21|film:20|çok:20|hani:19|böyle:16|ben:15|yani:15|ya:15|bence:13|de:12|şey:12|çünkü:11|filmin:11|her:10|ne:9|aslında:9|sen:9|bunu:9|orada:8|mesela:8|kurgusal:7|işte:7|bunun:7|en:7
+mecra4,13940,,,,,,,,,,,,

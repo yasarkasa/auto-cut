@@ -1,0 +1,8 @@
+stage,audio_s,elapsed_s,rtf,peak_rss_bytes,machine,os
+text_lex,8631.32,0.2145,2.49e-05,74842112,arm64,Darwin
+audio_pros,8631.32,134.675,0.0156031,901431296,arm64,Darwin
+text_bert,8631.32,55.662,0.0064488,567197696,arm64,Darwin
+audio_ssl,8631.32,193.0913,0.022371,1225768960,arm64,Darwin
+check,8631.32,0.127,1.47e-05,176570368,arm64,Darwin
+train_eval,8631.32,10.4729,0.0012134,821772288,arm64,Darwin
+score_dev,8631.32,207.7424,0.0240684,23281664,arm64,Darwin

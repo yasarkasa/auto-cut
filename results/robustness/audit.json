@@ -1,0 +1,10 @@
+{
+  "release": "v1",
+  "sha256": "f4d0a38442e6d7e204b6b200b137a0038bc1e7ba8ffc50b4cb39f51bfee5ebcf",
+  "hashes": "OK",
+  "threshold_medians": "OK",
+  "test_used": false,
+  "clean_replay": "PASS",
+  "permutation_check": "PASS",
+  "runs": 32430
+}

@@ -1,0 +1,98 @@
+{
+  "mecra1": {
+    "folder": "Resident Evil",
+    "split": "dev",
+    "sources": {
+      "Eren": "Eren.wav",
+      "Semih": "Semih.wav"
+    },
+    "raw_seconds": {
+      "Eren": 2415.16,
+      "Semih": 2415.2
+    },
+    "published": "Konuşma.wav",
+    "roughcut": {
+      "project": "main",
+      "sequence": "20261018-205756-431",
+      "uid": "617b1e7b-7480-4333-9133-25ac715b07cd"
+    },
+    "roughcut_evidence": "first_edited_timestamp_proxy",
+    "final": {
+      "project": "2026-10-19_22-35-19",
+      "sequence": "Mecra 1 - Resident Evil Copy 01",
+      "uid": "99d8db0b-4c50-4f72-a554-39a5334581e1"
+    }
+  },
+  "mecra2": {
+    "folder": "Digger",
+    "split": "dev",
+    "sources": {
+      "Eren": "Eren Digger.wav",
+      "Semih": "Semih - Digger.wav"
+    },
+    "raw_seconds": {
+      "Eren": 3138.54,
+      "Semih": 3135.58
+    },
+    "published": "Mecra 2 Ses.wav",
+    "roughcut": {
+      "project": "main",
+      "sequence": "Sequence 01 - RoughCut",
+      "uid": "72800372-8cad-4d5c-80cf-b6d7c5f2d5f2"
+    },
+    "roughcut_evidence": "named_roughcut",
+    "final": {
+      "project": "main",
+      "sequence": "Sequence 01 - RoughCut Copy 01",
+      "uid": "3ee6c25b-1527-4778-a888-509a13900786"
+    }
+  },
+  "mecra3": {
+    "folder": "Primetime",
+    "split": "dev",
+    "sources": {
+      "Eren": "Eren.wav",
+      "Semih": "Semih.wav"
+    },
+    "raw_seconds": {
+      "Eren": 3077.58,
+      "Semih": 3071.5
+    },
+    "published": "MECRA 3 - SES.wav",
+    "roughcut": {
+      "project": "2026-10-30_12-03-14",
+      "sequence": "Semih",
+      "uid": "491b7742-b9a0-47e1-9f8d-caa934e46b81"
+    },
+    "roughcut_evidence": "earliest_autosave_proxy",
+    "final": {
+      "project": "2026-10-30_14-27-07",
+      "sequence": "Semih",
+      "uid": "491b7742-b9a0-47e1-9f8d-caa934e46b81"
+    }
+  },
+  "mecra4": {
+    "folder": "You Can See Everything",
+    "split": "test",
+    "sources": {
+      "Eren": "Eren.wav",
+      "Semih": "Semih.wav"
+    },
+    "raw_seconds": {
+      "Eren": 5724.06,
+      "Semih": 5724.0
+    },
+    "published": "Mecra 4 - Ses.wav",
+    "roughcut": {
+      "project": "2026-12-05_21-08-37",
+      "sequence": "Eren - RoughCut",
+      "uid": "3c56f3ed-0cc9-4eca-9b49-88205a7da869"
+    },
+    "roughcut_evidence": "earliest_autosave_proxy",
+    "final": {
+      "project": "main",
+      "sequence": "Eren - RoughCut",
+      "uid": "3c56f3ed-0cc9-4eca-9b49-88205a7da869"
+    }
+  }
+}

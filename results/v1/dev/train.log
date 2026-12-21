@@ -1,0 +1,16 @@
+held out mecra3 seed 0
+held out mecra2 seed 0
+held out mecra1 seed 0
+held out mecra3 seed 1
+held out mecra2 seed 1
+held out mecra1 seed 1
+held out mecra3 seed 2
+held out mecra2 seed 2
+held out mecra1 seed 2
+held out mecra3 seed 3
+held out mecra2 seed 3
+held out mecra1 seed 3
+held out mecra3 seed 4
+held out mecra2 seed 4
+held out mecra1 seed 4
+{'stage': 'train_eval', 'audio_s': 8631.32, 'elapsed_s': 10.4729, 'rtf': 0.0012134, 'peak_rss_bytes': 821772288, 'machine': 'arm64', 'os': 'Darwin'}

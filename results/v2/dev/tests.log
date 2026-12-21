@@ -1,0 +1,9 @@
+held out mecra3 seed 0
+held out mecra2 seed 0
+held out mecra1 seed 0
+held out mecra3 seed 0
+held out mecra2 seed 0
+held out mecra1 seed 0
+PASS: flipping all held labels leaves all 11 decisions/scores and 7 fold choices unchanged
+PASS: m=20 smoothing, prior fallback, no self-label in single and multi-episode fits
+PASS: lexical flags, threshold search, synthetic held-label inversion

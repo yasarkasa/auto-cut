@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "selection": "min mean early dev123 corrections/10min, tie v1",
+  "dev123_cpm": {"v1": 98.22367842, "v2": 111.89018597},
+  "main": "early",
+  "practical": "cutback+early",
+  "unimodal": ["audio", "text"],
+  "train": ["mecra1", "mecra2", "mecra3"],
+  "n_train": 17271,
+  "seeds": [0, 1, 2, 3, 4],
+  "parameters": "median across three LORO folds per seed",
+  "models": {"early": {"C": [0.001, 0.001, 0.001, 0.001, 0.001], "threshold": [0.43165784634936355, 0.44729649993922055, 0.43814392412599396, 0.46516610766539884, 0.4240172985965002]}, "audio": {"C": [0.01, 0.01, 0.01, 0.01, 0.01], "threshold": [0.555389454696843, 0.4545463151835618, 0.5127549089807798, 0.48776628211686013, 0.42202996863442965]}, "text": {"C": [0.01, 0.001, 0.001, 0.0001, 0.01], "threshold": [0.6980999144077156, 0.7298883789348412, 0.6429996406707099, 0.2802782869055395, 0.7174368533792959]}},
+  "practical_rule": "Cutback OR early",
+  "target_m": null,
+  "manifest_sha256": "80a9eeb94efadabdae9039be1e648446f315f9310e26c5d461468b070e071924"
+}

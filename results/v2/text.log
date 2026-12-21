@@ -1,0 +1,21 @@
+clean 0
+clean 4096
+clean 8192
+clean 12288
+clean 16384
+clean 20480
+{'variant': 'clean', 'units': 21802, 'token_dim': 768, 'context_max_error': 0.0, 'elapsed_s': 47.265}
+small 0
+small 4096
+small 8192
+small 12288
+small 16384
+small 20480
+{'variant': 'small', 'units': 21802, 'token_dim': 768, 'context_max_error': None, 'elapsed_s': 48.924}
+plain 0
+plain 4096
+plain 8192
+plain 12288
+plain 16384
+plain 20480
+{'variant': 'plain', 'units': 21802, 'token_dim': 768, 'context_max_error': None, 'elapsed_s': 50.878}

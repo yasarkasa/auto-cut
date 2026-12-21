@@ -1,0 +1,5 @@
+episode,split,candidates,accepted,reverted,ambiguous,in_content_cut,accept_rate,candidate_hist,added,added_hist,status
+mecra1,dev,743,475,4,3,261,0.991649,242|303|145|40|13,810,297|162|88|98|165,STOP
+mecra2,dev,1112,629,4,0,479,0.993681,199|668|194|43|8,1173,382|212|151|184|244,STOP
+mecra3,dev,751,742,0,0,9,1.0,152|326|161|60|52,131,74|38|11|6|2,STOP
+mecra4,test,1530,,,,,,208|680|386|134|122,,,blind

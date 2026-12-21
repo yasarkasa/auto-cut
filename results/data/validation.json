@@ -1,0 +1,15 @@
+{
+  "episodes": 4,
+  "unique_candidates": 4136,
+  "validation": "PASS",
+  "test_labels_computed": false,
+  "clip_duration_mismatches": {
+    "mecra1": {},
+    "mecra2": {
+      "roughcut Semih - Digger.wav source_minus_timeline_s=0.04": 498,
+      "final Semih - Digger.wav source_minus_timeline_s=0.04": 559
+    },
+    "mecra3": {},
+    "mecra4": {}
+  }
+}

@@ -1,0 +1,8 @@
+pYIN ('mecra1', 'Eren')
+pYIN ('mecra1', 'Semih')
+pYIN ('mecra2', 'Eren')
+pYIN ('mecra2', 'Semih')
+pYIN ('mecra3', 'Eren')
+pYIN ('mecra3', 'Semih')
+audio_pros (21802, 10)
+{'stage': 'audio_pros', 'audio_s': 8631.32, 'elapsed_s': 134.675, 'rtf': 0.0156031, 'peak_rss_bytes': 901431296, 'machine': 'arm64', 'os': 'Darwin'}

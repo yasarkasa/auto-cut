@@ -1,0 +1,6 @@
+validated seed 0 max clean score difference 0.0
+validated seed 1 max clean score difference 0.0
+validated seed 2 max clean score difference 0.0
+validated seed 3 max clean score difference 0.0
+validated seed 4 max clean score difference 0.0
+{'stage': 'robustness', 'elapsed_s': 21.658, 'rss_bytes': 1351991296}

@@ -1,0 +1,2 @@
+variant,units,token_dim,context_max_error,elapsed_s
+clean,21802,768,0.0,47.265

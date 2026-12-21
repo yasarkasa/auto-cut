@@ -1,0 +1,5 @@
+episode,project,sequence,uid,evidence,reliability
+mecra1,main,20261018-205756-431,617b1e7b-7480-4333-9133-25ac715b07cd,first_edited_timestamp_proxy,proxy
+mecra2,main,Sequence 01 - RoughCut,72800372-8cad-4d5c-80cf-b6d7c5f2d5f2,named_roughcut,named
+mecra3,2026-10-30_12-03-14,Semih,491b7742-b9a0-47e1-9f8d-caa934e46b81,earliest_autosave_proxy,proxy
+mecra4,2026-12-05_21-08-37,Eren - RoughCut,3c56f3ed-0cc9-4eca-9b49-88205a7da869,earliest_autosave_proxy,proxy

@@ -1,0 +1,5 @@
+episode,sequence,project,timeline_s,published_s,delta_s,lag_s,rms_corr,median_window_corr
+mecra1,Mecra 1 - Resident Evil Copy 01,2026-10-19_22-35-19,1820.6,1820.6,0.0,0.0,0.999994,1.0
+mecra2,Sequence 01 - RoughCut Copy 01,main,2280.2,2280.2,0.0,0.0,0.999998,1.0
+mecra3,Semih,2026-10-30_14-27-07,1589.8,1589.8,0.0,0.0,0.999349,1.0
+mecra4,Eren - RoughCut,main,3118.24,3118.24,0.0,0.0,0.999132,1.0

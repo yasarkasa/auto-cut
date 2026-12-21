@@ -1,0 +1,14 @@
+{
+  "results/v1/columns.json": "174fe05c53c39b8312a959b130da869edd053e70495def4b991c2af78ce705d8",
+  "results/v1/dev/fold_choices.csv": "aae609ecd14c67f1296e38f9bc723e27061dd1637dda9c4ab607e721a2d2e11b",
+  "results/v1/eval/dev123/scores_dev.csv": "f4d1fda93c53feb4b9e4beeed7500765e82da7a540b0db08d539d0e7833c8e1b",
+  "results/v2/eval/dev123/scores_dev.csv": "f19b079e71401c9ae5d3775f80075afa286beaadc86870a5f0830dc6acd9576a",
+  "scripts/features.py": "a56f228a8d819d80cd4b11ee6965aeb01fa2d56b3b5c6d2db9c90388b40a0c14",
+  "scripts/v2_core.py": "c3ac8a8d9acc12bb5f455822e22e278bdd2be0bc0d8d6fd4406ad15054a9ad24",
+  "scripts/freeze_dev.py": "8e526918a980b2fae7b9d823eddf75aed4ad93074fa82caba76bcb7a5dfc26cc",
+  "results/frozen/seed_0.joblib": "45cbeb1d88404d01d1d9bfddf2959cb1aa099dc2c5d1f6c7e25ea95516af5932",
+  "results/frozen/seed_1.joblib": "beb84c8a62c67fd89c4a6126acba537a52e58f4b65058947d64b38553f018095",
+  "results/frozen/seed_2.joblib": "d3d71896c6b167fc8eddc99c852883d3096dc0dd106e678ae36eecdf79321bf9",
+  "results/frozen/seed_3.joblib": "0d909601bb9bb540b63bfd479fc4935d7e18cc9f7d0293738a3309ddaba38577",
+  "results/frozen/seed_4.joblib": "09833a198746745a68e0be4005b7e936d94cab7181e4a3cb1ddc59dc1b3b9e24"
+}
