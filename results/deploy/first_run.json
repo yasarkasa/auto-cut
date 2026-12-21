@@ -1,0 +1,13 @@
+{
+  "scope": "post-hoc product setting",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "package_setup_s": 37.964673792012036,
+  "first_edit_including_downloads_s": 79.09848504106048,
+  "setup_to_first_output_s": 117.06315883307252,
+  "venv_bytes": 1542787685,
+  "models_bytes": 3328964520,
+  "model_payload_bytes": 3328964520,
+  "source_s": 60.0,
+  "output_s": 46.13
+}

@@ -1,18 +1,19 @@
-"""Recut Türkçe single mixed-channel adapter. No project or speaker hints."""
-import hashlib, json, os, subprocess, time, resource
+"""Recut Türkçe adapter using the current Python environment, without name hints."""
+import json
+import os
+import resource
+import subprocess
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 import soundfile as sf
 import soxr
 
-ROOT=Path(__file__).resolve().parents[1]
-ENGINE=Path.home()/"Documents/ChatGPT/Sinema Kariyeri/Recut Türkçe/Kaynak"
-MOTOR=ENGINE/"motor/transkript.py"
-TURBO=Path.home()/"Library/Application Support/Recut Türkçe/Model/whisper-large-v3-turbo"
-PYTHON=ENGINE/"build/python/bin/python3.12"
+from .models import ROOT, resolve, sha
 
-def sha(path):
-    with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+MOTOR = ROOT / "podcast_cut_tr/asr/transkript.py"
 
 def save(path,obj):
     tmp=path.with_suffix(".tmp")
@@ -45,36 +46,42 @@ def call(cmd,work,stage,env=None,silent_ok=False):
     rss=next(int(s.split()[0]) for s in logtext.splitlines() if "maximum resident set size" in s)
     return dict(stage=stage,elapsed_s=time.perf_counter()-start,peak_rss_bytes=rss),silent
 
-def recut(source,work):
-    work.mkdir(exist_ok=True,parents=True)
-    pcm=work/"mono.f32"
-    transcript=work/"words.json"
-    meta=work/"asr.json"
-    started=time.perf_counter()
-    key=dict(source_sha256=sha(source),motor_sha256=sha(MOTOR),adapter_sha256=sha(Path(__file__)),
-             model_sha256=sha(TURBO/"config.json"))
+def recut(source, work, model=None):
+    work.mkdir(exist_ok=True, parents=True)
+    pcm = work / "mono.f32"
+    transcript = work / "words.json"
+    meta = work / "asr.json"
+    started = time.perf_counter()
+    model = resolve("asr", model)
+    key = dict(source_sha256=sha(source), motor_sha256=sha(MOTOR),
+               adapter_sha256=sha(Path(__file__)), model_sha256=sha(model / "config.json"),
+               worker_sha256=sha(MOTOR.with_name("__main__.py")),
+               dependencies_sha256=sha(ROOT / "requirements-asr.txt"))
     if meta.exists():
-        prior=json.loads(meta.read_text())
-        if prior["key"]!=key or sha(transcript)!=prior["transcript_sha256"] or sha(pcm)!=prior["pcm_sha256"]:
+        prior = json.loads(meta.read_text())
+        if (prior["key"] != key or sha(transcript) != prior["transcript_sha256"]
+                or sha(pcm) != prior["pcm_sha256"]):
             raise ValueError("Döküm önbelleği girdiyle uyuşmuyor")
         return prior
-    info=decode(source,pcm)
-    records=[dict(stage="decode",elapsed_s=time.perf_counter()-started,
-                  peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)]
-    env=dict(os.environ,HF_HUB_OFFLINE="1",HF_HOME=str(work/"hf"),TOKENIZERS_PARALLELISM="false")
-    base=work/"base.json"
-    command=[PYTHON,"-I","-B",MOTOR]
-    first=work/("first-"+key["source_sha256"]+".json")
-    row,silent=call([*command,pcm,TURBO,base,first,"--sessizligi-at"],work,"recut",env,True)
+    info = decode(source, pcm)
+    records = [dict(stage="decode", elapsed_s=time.perf_counter()-started,
+                    peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)]
+    env = dict(os.environ, HF_HUB_OFFLINE="1", HF_HOME=str(work/"hf"), PYTHONPATH=str(ROOT),
+               NUMBA_CACHE_DIR=str(Path(sys.prefix)/"numba"), TOKENIZERS_PARALLELISM="false")
+    first = work / "first.json"
+    # Never reuse a partial run with a missing or unverified receipt.
+    first.unlink(missing_ok=True)
+    command = [sys.executable, "-B", "-m", "podcast_cut_tr.asr", pcm, model,
+               work/"base.json", first, transcript]
+    row, silent = call(command, work, "recut", env, True)
     records.append(row)
     if silent:
-        save(transcript,dict(words=[],duration=info["seconds"]))
-    else:
-        row,_=call([*command,"--dolgu",pcm,base,transcript],work,"fillers",env)
-        records.append(row)
-    data=json.loads(transcript.read_text())
-    if abs(data["duration"]-info["seconds"])>.001:raise ValueError("Döküm süresi uyuşmuyor")
-    report=dict(key=key,source=info,records=records,words=len(data["words"]),transcript_sha256=sha(transcript),pcm_sha256=sha(pcm))
-    save(meta,report)
-    print("words",report["words"],flush=True)
+        save(transcript, dict(words=[], duration=info["seconds"]))
+    data = json.loads(transcript.read_text())
+    if abs(data["duration"] - info["seconds"]) > .001:
+        raise ValueError("Döküm süresi uyuşmuyor")
+    report = dict(key=key, source=info, records=records, words=len(data["words"]),
+                  transcript_sha256=sha(transcript), pcm_sha256=sha(pcm))
+    save(meta, report)
+    print("words", report["words"], flush=True)
     return report

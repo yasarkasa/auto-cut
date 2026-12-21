@@ -19,7 +19,30 @@ system_path = re.compile(rb"(?<![\w./-])/(?:usr|bin|sbin|etc)/")
 cut_fields = "start_frame end_frame start_s end_s score reason cand_id votes".split()
 
 
+def png_metadata(raw):
+    """Compressed pixels can randomly contain drive prefixes. Inspect non-image chunks."""
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Invalid screenshot signature")
+    pos = 8
+    while pos + 12 <= len(raw):
+        size = int.from_bytes(raw[pos:pos+4], "big")
+        kind = raw[pos+4:pos+8]
+        end = pos + 12 + size
+        if end > len(raw):
+            raise ValueError("Truncated PNG")
+        if kind != b"IDAT":
+            yield raw[pos+8:end-4]
+        if kind == b"IEND" and end == len(raw):
+            return
+        pos = end
+    raise ValueError("Invalid PNG trailer")
+
+
 def has_local_path(path, raw):
+    if path.suffix.lower() == ".png":
+        raw = b"\n".join(png_metadata(raw))
+    if path.suffix.lower() == ".command" and raw.startswith(b"#!/bin/zsh\n"):
+        raw = raw.split(b"\n", 1)[1]
     # Source files use standard system executables, including interpreter shebangs.
     data = raw.replace(b"<local>/", b"./").replace(b"\\/", b"/")
     return bool(local_path.search(data) or (

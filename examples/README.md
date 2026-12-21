@@ -12,7 +12,7 @@ This is a **post-hoc illustration**. The selected window has 12 errors among 147
 
 The speakers permitted inclusion of these three excerpts in the project. No general audio reuse license is granted. The failure clip and full recordings remain private.
 
-With the [local product dependencies](../README.md#local-editor) installed, run this from the repository root.
+With the [local product dependencies](../README.md#uygulama) installed, run this from the repository root.
 
 ```sh
 python -m podcast_cut_tr edit examples/tipik_ham.wav --out reproduction/example

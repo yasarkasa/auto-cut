@@ -1,10 +1,10 @@
 # Learning an editor’s cuts in Turkish podcasts
 
-This project turns one conversational WAV into an edited mono WAV. It uses a Turkish transcript and speech features to estimate which words and untranscribed voiced regions an editor would remove. A separate rule shortens internal pauses. The editor runs locally and requires no Cutback input.
+This project turns a mixed WAV or synchronized microphone WAVs into an edited mono WAV. It uses a Turkish transcript and speech features to estimate which words and untranscribed voiced regions an editor would remove. A separate rule shortens internal pauses. The editor runs locally and requires no Cutback input.
 
 The training examples come from the source intervals that survived in an editor’s Premiere timelines. MECRA 1–3 supply the development folds. MECRA 4 is the held-out episode. The main classifier, **early**, combines XLS-R speech representations, prosody, Turkish BERT and lexical features. Its encoders are fixed. Scaling, PCA and logistic regression are fitted on training episodes.
 
-The main experiment scores separate microphones. The standalone editor receives a single mix and combines five frozen decisions. These are different evaluations. You can verify the held-out table without the audio, encoders or Recut Türkçe. Three [authorized excerpts](examples/README.md) illustrate one minute of source material. The [independent review](docs/CODEX-REVIEW.md) documents limitations and post-hoc checks.
+The main experiment scores separate microphones. The original deployment test uses one mix. The post-test editor also accepts separate microphones and combines five frozen decisions per input. These are different evaluations. You can verify the held-out table without the audio, encoders or Recut Türkçe. Three [authorized excerpts](examples/README.md) illustrate one minute of source material. The [independent review](docs/CODEX-REVIEW.md) documents limitations and post-hoc checks.
 
 ## Held-out MECRA 4 results
 
@@ -49,41 +49,60 @@ python3 -B post-hoc/review_diagnostics.py
 
 The public inputs support decision-level scoring. Author-only transcript analyses include word classes, token lists, track energy and the editor’s exact source clip boundaries. Public users cannot reconstruct these from the text-free rows. Only the test decision vectors for all 100 shuffles are distributed, along with scores for the first draw. The [audit ledger](post-hoc/results/review/numeric_audit.csv) shows each comparison against draft v0.2. Original source IDs, time stamps and speaker aliases are preserved for scoring.
 
-## Local editor
+## Uygulama
 
-The tested environment is macOS on Apple silicon with Python 3.12. The independent scorer uses only the standard library. The editor needs additional local assets. For a **new** environment, run the following.
-
-```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-de.txt
-python -m pip install --target .venv/train-packages --no-deps numpy==2.3.5
-python -m pip check
-```
-
-The default NumPy is 2.2.6 for librosa and Numba. The separate 2.3.5 layer is used for training and inference. The CLI selects it for the inference worker.
-
-In the two Recut paths, `<local>` stands for the current user’s home directory.
-
-| Component | Required location |
-|---|---|
-| Recut Türkçe | `<local>/Documents/ChatGPT/Sinema Kariyeri/Recut Türkçe/Kaynak/` with `motor/transkript.py` and `build/python/bin/python3.12` |
-| Local MLX Whisper large-v3-turbo | `<local>/Library/Application Support/Recut Türkçe/Model/whisper-large-v3-turbo/` |
-| [Turkish BERT, pinned](https://huggingface.co/dbmdz/bert-base-turkish-cased/tree/b6e1de16c983e0f2c70664591ea3f22810072608) | `data/raw/models/bert/` with config, vocabulary, tokenizer config and safetensors |
-| [XLS-R 300M, pinned](https://huggingface.co/facebook/wav2vec2-xls-r-300m/tree/1a640f32ac3e39899438a2931f9924c02f080a54) | `data/raw/models/xlsr/` with config, preprocessor config and `pytorch_model.bin` |
-| [Whisper small, pinned](https://huggingface.co/mlx-community/whisper-small-mlx/tree/45f3915923c7a79a5a5b5a7d909d39aeb0e5630e) | `data/raw/models/whisper-small/` for the alternative ASR experiment only |
-
-The five verified v1 bundles are in `results/frozen/`. Load joblib files only from a trusted checkout. The example uses the same command as any other input. Replace the input and output paths as needed.
+The post-test editor runs on Apple silicon. This build was tested with arm64 Python 3.12 on macOS 27. From a trusted copy of this revision with Python 3.12 on the PATH, run these commands. The first command creates a local virtual environment and installs the pinned dependencies. The second renders the bundled example. No separate Recut installation is required.
 
 ```sh
-python -m podcast_cut_tr edit examples/tipik_ham.wav --out reproduction/example
+sh scripts/setup_app.sh
+.venv/bin/python -m podcast_cut_tr edit examples/tipik_ham.wav --out cikti/
+.venv/bin/python -m podcast_cut_tr app
 ```
 
-The outputs are `kurgu.wav` (24-bit mono at the source sample rate), `kesimler.csv` (source times, word, mean score, reason and votes) and `calisma.json` (versions, timing, RTF, memory and hashes). The same destination filenames are replaced on subsequent runs. Three votes suffice. Gaps exceeding 300 ms between retained units are shortened toward 140 ms. Both settings are descriptive estimates from development edits. The renderer uses 10 ms joins shortened where necessary. The tool cannot isolate simultaneous voices from a single mix.
+You can also double-click [Podcast Kurgu.command](Podcast%20Kurgu.command) after setup. Keep Terminal open while editing. Open the automatically launched tab, drop one WAV or synchronized microphone WAVs, choose a density and press **Kurgula**. **Örnekle dene** loads the included sample. Listen to the result and download the WAV, CSV and run log before closing the server with Control-C. The server binds only to `127.0.0.1` on a random port. It uses a temporary local workspace. Only model files are fetched over the network during editing. Audio and transcripts stay on the Mac.
+
+![Podcast Kurgu, the Turkish WAV editor](docs/app.png)
+
+### Installation and first run
+
+A [cold start](results/deploy/first_run.json) on the test Mac took **117 seconds** from setup to the first WAV. Package installation took 38 seconds. Downloading the weights and editing the 60-second example took a further 79 seconds. A [separate empty-cache download](results/deploy/model_download.json) took 44 seconds for 3.33 GB of models. The environment used 1.54 GB. Allow at least 6 GB free for installation and the example, plus work space for recordings and outputs. Longer episodes, separate microphones, machine speed and network throughput affect both time and disk use. These timings exclude obtaining Python and the project. To repeat the cold benchmark in a fresh disposable checkout, use `PIP_NO_CACHE_DIR=1 python3.12 scripts/measure_first_edit.py`. The script refuses an existing environment or data directory.
+
+The first non-silent edit downloads [pinned model files](configs/product_models.json) into `data/raw/models/`. The editor verifies SHA-256 digests before use and resumes unfinished downloads. For a previously downloaded copy of the pinned MLX model, pass `--asr-model MODEL_DIR` to either command. The directory must contain the matching `weights.safetensors` and `config.json`. Cached encoders are still needed. Set `HF_HUB_OFFLINE=1` to require all weights locally.
+
+The package imports [Recut Türkçe](podcast_cut_tr/asr/SOURCE.md) in a worker using the editor’s own Python. MLX Whisper 0.4.3 and its [dependency versions](requirements-asr.txt) are isolated under `.venv/asr-packages`. The frozen extractor keeps its NumPy 2.2.6 runtime and classifier inference uses 2.3.5. The [equivalence check](results/deploy/asr_equivalence.csv) matched the legacy example export and archived MECRA 4 mix export byte for byte. The five frozen v1 bundles remain in `results/frozen/`.
+
+### Editing options
+
+```sh
+.venv/bin/python -m podcast_cut_tr edit mic1.wav mic2.wav --yogunluk normal --kanallar --out cikti/
+```
+
+The [density settings](results/deploy/density.csv) require 4 of 5 votes for `temkinli`, 3 for `normal` (default) and 2 for `cesur`. The per-model thresholds are frozen. The editor shortens internal gaps over 300 ms toward 140 ms and uses 10 ms crossfades where possible. It writes `kurgu.wav` (24-bit mono), `kesimler.csv` (times, word, score, reason and votes) and `calisma.json` (versions, warnings, timing, memory and hashes). Use a separate output directory for each run. The CSV and optional `--audit` directory contain private material.
+
+Multiple microphones must start together, use the same sample rate and differ by at most 0.5 s. Short tails are zero-padded. Each microphone is transcribed and classified independently. A retained unit or an unassigned active 10 ms frame on any microphone vetoes a cut. The mixed timeline receives one pause pass, then one set of joins for the equal-gain mix and all optional `kanal_N.wav` files. The tool does not align unsynchronized recordings.
+
+The [post-hoc microphone comparison](results/deploy/multitrack.csv) uses exactly the same scored mono units in both rows. A positive prediction requires at least half of that unit's frames to be covered by common classifier cuts. Pause edits and crossfades are excluded from classification and included in output duration. MECRA 4 needed more corrections with two microphones. No model selection followed this comparison.
+
+The [noise warning](results/deploy/noise_estimate.csv) compares the loudest and quietest deciles of 20 ms frame powers within one-second blocks at the input rate. The median block contrast is a proxy for speech against the background. Silence has no estimate. The [threshold](configs/noise.json) is the midpoint between the lowest original contrast and the highest noisy contrast in development. It uses the six MECRA 1–3 microphones, two POSER recordings and the seeded 10 dB development windows. The warning never changes decisions. POSER is included in this descriptive product setting.
+
+### Product checks
+
+```sh
+PCT_AUDIO_TESTS=1 .venv/bin/python -B -m unittest podcast_cut_tr.test_edit podcast_cut_tr.test_product
+```
+
+The following post-hoc measurements require private inputs, including original WAVs, historical ASR receipts, the frozen five-vote logs and the original development PCM and unit order. Run from the repository root. The multitrack command expects the output folder from editing the two synchronized MECRA 4 originals with normal density. The equivalence command expects the old example worker’s `asr.json` and `words.json` plus the archived mixed export.
+
+```sh
+.venv/bin/python scripts/check_embedded_asr.py --example-reference reproduction/product/old-tipik --work reproduction/fresh-asr
+.venv/bin/python scripts/product_noise.py
+.venv/bin/python scripts/product_settings.py
+.venv/bin/python scripts/product_settings.py --multi reproduction/product/multimix
+```
 
 ## Private research workflow
 
-These commands document the verified development path. They require authorized source files, including the Premiere projects, autosaves and original and released WAVs in the per-episode directories under `data/raw/`. The expected names are in [episodes.yaml](configs/episodes.yaml) and [extract_premiere.py](scripts/extract_premiere.py). Recut also needs the local name library. Use a disposable working copy with the same assets and virtual environment. Several commands replace intermediate tables. The transcript adapter reuses complete local stage receipts.
+These commands document the verified development path. They require authorized source files, including the Premiere projects, autosaves and original and released WAVs in the per-episode directories under `data/raw/`. The expected names are in [episodes.yaml](configs/episodes.yaml) and [extract_premiere.py](scripts/extract_premiere.py). The historical research workflow still requires the external Recut installation, the local name library, the pinned small Whisper model described in THIRD_PARTY.md, and the BERT and XLS-R files from the product cache. Use a disposable working copy with the same assets and virtual environment. Several commands replace intermediate tables. The transcript adapter reuses complete local stage receipts.
 
 ### Timelines, transcription and units
 
@@ -159,4 +178,4 @@ The [MIT License](LICENSE) covers the project code. Audio samples and derived da
 
 The published deployment logs in `results/deploy/*/kesimler.csv` omit word and transcript fields. The original checksums in [validation.json](results/deploy/validation.json) refer to the full local exports, preserved privately as `kesimler_full.csv`. To derive the published logs, drop the word column and keep all other fields in their original order. The editor still writes full logs for local use.
 
-Recut Türkçe predates this project and is not distributed. External models and software remain subject to their respective terms. See [third-party notes](THIRD_PARTY.md), [AI use](AI_USAGE.md) and the [draft](docs/report/REPORT-DRAFT.md). Earlier task briefs and implementation notes are preserved as working notes in Turkish. The current standalone product and publication inventory supersede historical packaging notes.
+Recut Türkçe predates this project. Its [embedded engine](podcast_cut_tr/asr/SOURCE.md) is covered by the project code license. External models and software remain subject to their respective terms. See [third-party notes](THIRD_PARTY.md), [AI use](AI_USAGE.md) and the [draft](docs/report/REPORT-DRAFT.md). Earlier task briefs and implementation notes are preserved as working notes in Turkish. The current standalone product and publication inventory supersede historical packaging notes.

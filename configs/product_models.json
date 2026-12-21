@@ -1,0 +1,56 @@
+{
+  "asr": {
+    "repo": "mlx-community/whisper-large-v3-turbo",
+    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+    "files": {
+      "config.json": {
+        "bytes": 268,
+        "sha256": "b34fc29e4e11e0a25e812775dd67f4dd16fc2c8eb43d28ae25ff7d660ecb6379"
+      },
+      "weights.safetensors": {
+        "bytes": 1613977612,
+        "sha256": "951ed3fc1203e6a62467abb2144a96ce7eafca8fa77e3704fdb8635ff3e7f8a6"
+      }
+    }
+  },
+  "bert": {
+    "repo": "dbmdz/bert-base-turkish-cased",
+    "revision": "b6e1de16c983e0f2c70664591ea3f22810072608",
+    "files": {
+      "config.json": {
+        "bytes": 385,
+        "sha256": "3be8dbe74813f59a252773db34bd67640166d36c507ded3b06b55f91f05ce78a"
+      },
+      "model.safetensors": {
+        "bytes": 444996256,
+        "sha256": "18e29c6c61a046ab18fa48aeec3dce1285b09c5648d9ba68da1474940b9a9fcd"
+      },
+      "tokenizer_config.json": {
+        "bytes": 60,
+        "sha256": "abb7cc8c813870875157e0dff63bc21bb521d4b5d3c35c2eb9facaee4fd9532f"
+      },
+      "vocab.txt": {
+        "bytes": 251003,
+        "sha256": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
+      }
+    }
+  },
+  "xlsr": {
+    "repo": "facebook/wav2vec2-xls-r-300m",
+    "revision": "1a640f32ac3e39899438a2931f9924c02f080a54",
+    "files": {
+      "config.json": {
+        "bytes": 1568,
+        "sha256": "0bffa0d0e98153e883b828d86491f3c6062cb563dc9d7a9cfd1790da30c286ac"
+      },
+      "preprocessor_config.json": {
+        "bytes": 212,
+        "sha256": "a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335"
+      },
+      "pytorch_model.bin": {
+        "bytes": 1269737156,
+        "sha256": "d5e490574712ad0a6736923b9ed11d4cd51c78609c36205f704fc4e87b11d2e0"
+      }
+    }
+  }
+}

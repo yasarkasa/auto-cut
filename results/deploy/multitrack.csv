@@ -1,0 +1,3 @@
+scope,episode,system,population,n,fp,fn,cpm,cut_f1,output_s,editor_s,ratio
+post-hoc,mecra4,mono,mono deployment units,9587,113,670,82.07461137723922,0.6947368421052632,3706.35,3118.24,1.1886031864128483
+post-hoc,mecra4,multitrack,mono deployment units,9587,198,717,95.910944329724,0.6484825201690357,3830.105,3118.24,1.2282906383087897

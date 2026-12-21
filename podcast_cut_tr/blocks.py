@@ -6,7 +6,6 @@ from podcast_cut_tr.recut import ROOT,save
 sys.path.insert(0,str(ROOT/"scripts"))
 from build_units import voiced_gaps,TICKS
 from dev_data import dump,rows
-from features import lexical
 
 def units(work):
     pcm=work/"mono.f32"
@@ -21,7 +20,6 @@ def units(work):
                 dur_s=(h-l)/TICKS,kind=k,text=t) for i,(l,h,k,t) in enumerate(sorted(words+gaps))]
     dump(work/"units.jsonl",units)
     save(work/"energy.json",dict(threshold=db,words=len(words),voiced_gaps=len(gaps)))
-    if units:np.save(work/"text_lex.npy",np.array([v for _,v,_ in lexical(units)],np.float32))
     return units
 
 def features(stage,work):
@@ -36,7 +34,9 @@ def features(stage,work):
         level=json.loads((work/"energy.json").read_text())["threshold"]
         f.save("audio_pros",list(f.prosody(("input","mix"),data,level)),len(data))
     elif stage=="bert":
-        f.bert([c for c,_,_ in lexical(data)])
+        context, flags, _ = zip(*f.lexical(data))
+        np.save(work/"text_lex.npy", np.asarray(flags, np.float32))
+        f.bert(list(context))
     elif stage=="xlsr":
         f.ssl(data)
     else:raise ValueError(stage)

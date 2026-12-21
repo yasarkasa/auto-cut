@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podcast Kurgu</title>
+<link rel="stylesheet" href="studio.css">
+<script src="studio.js" defer></script>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="scissors" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="3.25"/><circle cx="5.5" cy="18" r="3.25"/><path d="m8 8 13 12M8 16 21 4"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v1"/></symbol>
+</svg>
+<header><div class="bar">
+ <div class="brand"><svg viewBox="0 0 44 42" aria-hidden="true"><path d="M4 17v8M12 10v22M20 4v18M28 20v18M36 11v19M44 17v8"/><path class="slice" d="M17 36 31 5"/></svg>Podcast Kurgu</div>
+ <span class="privacy"><svg><use href="#lock"/></svg>Yalnızca bu Mac’te</span>
+</div></header>
+<main>
+ <div class="heading"><h1 id="title">Yeni kurgu</h1>
+   <button class="light" id="example"><svg><use href="#wave"/></svg>Örnekle dene</button>
+   <button class="light" id="reset" hidden><svg><use href="#plus"/></svg>Yeni kurgu</button>
+ </div>
+ <section id="editor">
+   <div id="drop">
+     <canvas id="art" aria-hidden="true"></canvas>
+     <div class="prompt">
+      <h2>WAV dosyalarını buraya bırak</h2>
+      <p>Tek bir kayıt veya eşzamanlı mikrofon kayıtları</p>
+      <button class="select" id="browse"><svg><use href="#up"/></svg>Dosya seç</button>
+     </div>
+   </div>
+   <input id="files" type="file" multiple accept=".wav,audio/wav" hidden>
+   <div id="list"></div>
+   <button id="more" class="light" hidden><svg><use href="#plus"/></svg>Mikrofon ekle</button>
+   <fieldset id="settings"><legend>Kesim yoğunluğu</legend>
+     <div class="choices">
+       <label><input type="radio" name="density" value="temkinli">
+        <span><strong>Temkinli</strong>Daha az kesim</span></label>
+       <label><input type="radio" name="density" value="normal" checked>
+        <span><strong>Normal</strong>Dengeli kurgu</span></label>
+       <label><input type="radio" name="density" value="cesur">
+        <span><strong>Cesur</strong>Daha çok kesim</span></label>
+     </div>
+     <label id="stemsLabel" hidden><input id="stems" type="checkbox">Her mikrofon için ayrı WAV da oluştur</label>
+   </fieldset>
+   <div class="actions"><p id="tip">Orijinal dosyaların korunur.</p>
+   <button class="primary" id="edit" disabled><svg><use href="#scissors"/></svg>Kurgula</button></div>
+ </section>
+ <section id="busy" hidden role="status">
+    <div id="stage"></div><progress max="5"></progress>
+    <ol><li>Döküm</li><li>Özellikler</li><li>Karar</li><li>Birleştirme</li></ol>
+    <p>İlk kullanımda modeller bu Mac’e indirilir. Terminali açık tut.</p>
+ </section>
+ <section id="ready" hidden>
+   <div class="duration"><span id="before"></span><span class="arrow">→</span><strong id="after"></strong><small id="saved"></small></div>
+   <div class="player">
+     <canvas id="timeline" aria-label="Düzenlenmiş sesin dalga biçimi"></canvas>
+     <audio id="sound" controls preload="metadata"></audio>
+   </div>
+   <p id="notice" hidden></p>
+   <div class="links" id="downloads"></div>
+ </section>
+ <p id="error" role="alert" hidden></p>
+</main>
+</body></html>
