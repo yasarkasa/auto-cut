@@ -1,0 +1,2 @@
+text_lex (13940, 4)
+{'stage': 'prepare', 'episode': 'mecra4', 'speaker': 'both', 'audio_s': 5724.06, 'elapsed_s': 0.8263, 'rtf': 0.0001444, 'peak_rss_bytes': 526958592, 'machine': 'arm64', 'os': 'Darwin'}

@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/check_leakage.py", "--candidates", "data/derived/test/units_all.jsonl", "--feature-columns", "results/v1/columns.json", "--pred", "results/test/predictions/text_plain_whisper/*.jsonl"]
+leakage checks passed (13940 candidates, 599420 prediction rows)
+        2.04 real         1.94 user         0.09 sys
+           732971008  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               45065  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                1319  involuntary context switches
+         23493403115  instructions retired
+          8730091455  cycles elapsed
+           725648392  peak memory footprint

@@ -1,0 +1,2 @@
+["python3", "evaluation/check_leakage.py", "--candidates", "results/deploy/private/mecra4/candidates.jsonl", "--feature-columns", "results/v1/columns.json", "--pred", "results/deploy/private/mecra4/predictions.jsonl"]
+leakage checks passed (13309 candidates, 13309 prediction rows)

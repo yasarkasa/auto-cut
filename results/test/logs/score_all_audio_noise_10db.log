@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/score.py", "--split", "test", "--candidates", "data/derived/test/units_all.jsonl", "--durations", "configs/episode_durations.json", "--pred", "results/test/predictions/audio_noise_10db/*.jsonl", "--out", "results/test/eval/all/audio_noise_10db", "--reference", "cutback|audio_noise_10db|seed0", "--boot", "2000", "--seed", "0"]
+wrote results/test/eval/all/audio_noise_10db/scores_test.csv (43 runs, 9916 candidates)
+      111.34 real       110.38 user         0.41 sys
+           141492224  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9038  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               70423  involuntary context switches
+        995088009446  instructions retired
+        469907549653  cycles elapsed
+           129778240  peak memory footprint

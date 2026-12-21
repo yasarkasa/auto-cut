@@ -1,0 +1,5 @@
+group,words,median_quiet_fraction,majority_quiet
+long_cut,270,0.6222002635046113,198
+long_keep,7,0.1,0
+short_cut,1296,0.3523965141612201,546
+short_keep,7965,0.0,133

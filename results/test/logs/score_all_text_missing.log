@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/score.py", "--split", "test", "--candidates", "data/derived/test/units_all.jsonl", "--durations", "configs/episode_durations.json", "--pred", "results/test/predictions/text_missing/*.jsonl", "--out", "results/test/eval/all/text_missing", "--reference", "cutback|text_missing|seed0", "--boot", "2000", "--seed", "0"]
+wrote results/test/eval/all/text_missing/scores_test.csv (27 runs, 9916 candidates)
+       69.70 real        69.11 user         0.26 sys
+           109068288  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                7057  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               42669  involuntary context switches
+        614697507889  instructions retired
+        294831364675  cycles elapsed
+           101188160  peak memory footprint

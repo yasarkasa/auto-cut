@@ -1,0 +1,26 @@
+{
+  "method": "descriptive_estimate",
+  "episodes": [
+    "mecra1",
+    "mecra2",
+    "mecra3"
+  ],
+  "distribution": {
+    "episode": "dev123",
+    "version": "editor",
+    "count": 2235,
+    "total_s": 386.09,
+    "p10_s": 0.06,
+    "p25_s": 0.1,
+    "p50_s": 0.14,
+    "p75_s": 0.205,
+    "p90_s": 0.3,
+    "p95_s": 0.39,
+    "p99_s": 0.73
+  },
+  "population": "Positive gaps between the union of surviving Recut word intervals on the edited timeline, both mics together. Excludes heads and tails.",
+  "quantile": "pooled, linear",
+  "target_s": 0.14,
+  "upper_s": 0.3,
+  "rule": "After early cuts, shorten internal pauses strictly above upper_s to target_s. Retained voiced units are protected. Allow for the 10 ms join."
+}

@@ -1,0 +1,17 @@
+{
+  "candidates": "results/deploy/private/poser0/candidates.jsonl",
+  "split": "test",
+  "n_candidates": 4091,
+  "n_accept": 188,
+  "seconds": 1814.6386666666667,
+  "episodes": [
+    "poser0"
+  ],
+  "window_s": 180.0,
+  "boot": 2000,
+  "seed": 0,
+  "reference": "cutback|clean|seed0",
+  "prediction_files": [
+    "results/deploy/private/poser0/predictions.jsonl"
+  ]
+}

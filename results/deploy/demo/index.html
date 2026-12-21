@@ -1,0 +1,13 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MECRA 4 · Tek kanal</title>
+<style>
+body{max-width:840px;margin:5vh auto;padding:0 5vw;background:#f8f6f0;color:#162e2a;font:16px/1.55 system-ui}
+small{color:#576965;font-weight:650;letter-spacing:.05em}h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.045em;margin:8px 0}h2{letter-spacing:-.025em}
+section{margin:35px 0;border-top:2px solid #163c34}article{padding:12px 0;display:grid;grid-template-columns:150px 1fr 170px;align-items:center;gap:12px;border-top:1px solid #c2c9c4}
+audio{width:100%;height:42px}button{border:0;border-radius:7px;color:white;background:#205d4f;padding:12px;cursor:pointer;font-weight:600}button:hover{background:#123b34}
+@media(max-width:620px){article{grid-template-columns:1fr 1fr}audio{grid-column:1/-1;grid-row:2}}
+</style><small>MECRA 4 &nbsp; / &nbsp; TEK KANAL</small><h1>Bir dakika, üç sürüm</h1>
+<p>Her karşılaştırma aynı 60 saniyelik ham kaydı izler. Eren’in yayımlanmış kurgusu ve ürün çıktısı kendi zaman çizelgelerinden alınmıştır.</p><section><h2>Tipik pasaj</h2><p>Puanlanan 147 birimin 12 tanesinde hata var. Birim başına hata oranı bölüm ortalamasına yakın.</p><article><b>Ham kayıt</b><audio controls preload="metadata" src="tipik_ham.wav"></audio><small>60.0 sn</small></article><article><b>Eren’in kurgusu</b><audio controls preload="metadata" src="tipik_eren.wav"></audio><small>41.7 sn</small></article><article><b>Ürün · early</b><audio controls preload="metadata" src="tipik_urun.wav"></audio><small>45.9 sn</small></article></section><section><h2>Eşzamanlı konuşma · Yanlış kesim</h2><p>Eren “kadın”, Semih “Evet.” derken ürün aynı aralığı kesiyor. Düğmeler ilgili anın dört saniye öncesinden başlatır.</p><article><b>Ham kayıt</b><audio controls preload="metadata" src="es_zamanli_ham.wav"></audio><button data-t="30.445">▶ 30.4. saniye</button></article><article><b>Eren’in kurgusu</b><audio controls preload="metadata" src="es_zamanli_eren.wav"></audio><button data-t="13.805">▶ 13.8. saniye</button></article><article><b>Ürün · early</b><audio controls preload="metadata" src="es_zamanli_urun.wav"></audio><button data-t="17.13">▶ 17.1. saniye</button></article></section><script>
+const players=document.querySelectorAll('audio');
+players.forEach(a=>a.onplay=()=>players.forEach(b=>{if(b!==a)b.pause()}));
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=b.parentNode.querySelector('audio');a.currentTime=Math.max(0,Number(b.dataset.t)-4);a.play()})
+</script></html>

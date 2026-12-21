@@ -1,0 +1,4 @@
+pYIN ('mecra4', 'Eren')
+pYIN ('mecra4', 'Semih')
+audio_pros (13940, 10)
+{'stage': 'audio_pros', 'episode': 'mecra4', 'speaker': 'both', 'audio_s': 5724.06, 'elapsed_s': 70.2508, 'rtf': 0.0122729, 'peak_rss_bytes': 795230208, 'machine': 'arm64', 'os': 'Darwin'}

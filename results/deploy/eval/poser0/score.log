@@ -1,0 +1,2 @@
+["python3", "evaluation/score.py", "--split", "test", "--boot", "2000", "--seed", "0", "--candidates", "results/deploy/private/poser0/candidates.jsonl", "--durations", "results/deploy/eval/poser0/duration.json", "--pred", "results/deploy/private/poser0/predictions.jsonl", "--out", "results/deploy/eval/poser0"]
+wrote results/deploy/eval/poser0/scores_test.csv (1 runs, 4091 candidates)

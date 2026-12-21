@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/score.py", "--split", "test", "--candidates", "data/derived/test/units_residual.jsonl", "--durations", "configs/episode_durations.json", "--pred", "results/test/predictions/text_plain_whisper/*.jsonl", "--out", "results/test/eval/residual/text_plain_whisper", "--reference", "cutback|text_plain_whisper|seed0", "--boot", "2000", "--seed", "0"]
+wrote results/test/eval/residual/text_plain_whisper/scores_test.csv (43 runs, 8343 candidates)
+       92.72 real        91.91 user         0.35 sys
+           127074304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8157  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               57068  involuntary context switches
+        840048878533  instructions retired
+        391277525047  cycles elapsed
+           116294208  peak memory footprint

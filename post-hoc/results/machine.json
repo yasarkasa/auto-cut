@@ -1,0 +1,10 @@
+{
+  "cpu": "Apple M5 Pro",
+  "ram_bytes": 25769803776,
+  "logical_cpu": 15,
+  "arch": "arm64",
+  "macOS": "27.2.1",
+  "python": "3.12.16",
+  "rss": "Darwin process high water mark in bytes, excludes separate GPU allocations",
+  "tag": "dbd2af59f01cb1e67b6176879f28f6949dce1fa5"
+}

@@ -1,0 +1,30 @@
+{
+  "opened": "2026-12-21T09:56:16.225728+00:00",
+  "tag": "dbd2af59f01cb1e67b6176879f28f6949dce1fa5",
+  "base": "f4d0a38442e6d7e204b6b200b137a0038bc1e7ba8ffc50b4cb39f51bfee5ebcf",
+  "auxiliary": "d218c5efde9beddef56561d1a6040df52f88ef09da72cae5d8993f360283c754",
+  "boot": 2000,
+  "shuffle_draws": 100,
+  "cli_shuffle": 0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "conditions": [
+    "clean",
+    "text_missing",
+    "text_small_asr",
+    "text_plain_whisper",
+    "audio_noise_10db",
+    "text_shuffled"
+  ],
+  "code": {
+    "scripts/heldout_once.py": "750d65cd8e7a92d6cb3c4511068d3511bf799a06cea082e31e84177645d16aec",
+    "scripts/heldout_score.py": "c5dfe628bb8005f499c70a115c3d8c0b5746223417f2c6ec48f44a0b85a5e605",
+    "scripts/heldout_data.py": "3aafd831b45a043270568430c96ab26c67983d111aa4bdad4aee5c010a27f761",
+    "scripts/heldout_aux.py": "687c7508c607edbd6cec44b312aef7e885cd2fc892c37207b4ea911771a4ed37"
+  }
+}

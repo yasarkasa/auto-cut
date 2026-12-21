@@ -1,0 +1,2 @@
+stage,episode,speaker,audio_s,elapsed_s,rtf,peak_rss_bytes,machine,os
+leakage_text_plain_whisper,mecra4,both,5724.06,2.0545,0.0003589,732971008,arm64,Darwin

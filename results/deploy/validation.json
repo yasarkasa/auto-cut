@@ -1,0 +1,33 @@
+{
+  "frozen": "f4d0a38442e6d7e204b6b200b137a0038bc1e7ba8ffc50b4cb39f51bfee5ebcf",
+  "pause": "58e04e32b537c4be00329bf6c5e49b4b82e58775c0ca2d279ffcc7807cb06503",
+  "checks": {
+    "mecra4": {
+      "leakage": "passed",
+      "boot": 2000,
+      "files": {
+        "kurgu.wav": "a9a7ffd8728dec98062e95e5a47de4b1e77d9959b1d4c8d0138a87b6d082e0fe",
+        "calisma.json": "df5f4b0e63cb27a03588a23b1cc1231b6d7491260535adb666535e1b198d7f41",
+        "kesimler.csv": "843301568fb561bd9e226ee411e8bb1fa7e385fd8e2562df7fe018e62559c8c1"
+      }
+    },
+    "poser0": {
+      "leakage": "passed",
+      "boot": 2000,
+      "files": {
+        "kurgu.wav": "6842d712d910d0d804c8a67d833b187836ee118dc9f6fa13ae67092275f10637",
+        "calisma.json": "51744b360d6691efa1b2c966f8bc5b8952c2abc6abc059de6908c70b0be76bd7",
+        "kesimler.csv": "3b41eff0b5ac0d8617a3118c652b9d8fb17fa3b8d79810479be44de6a59794aa"
+      }
+    },
+    "poser2bonus": {
+      "leakage": "passed",
+      "boot": 2000,
+      "files": {
+        "kurgu.wav": "2e1f028ba1b931134306518b5862f56e7d408e954cf8121bfac51fcd1ca55915",
+        "calisma.json": "2c805b616e6f66177d52d9f1be4b60860bdfd1561212f16108ae89b8052a0a04",
+        "kesimler.csv": "2a197a373bede31d322eaeac926e17c6155db8a74ac7d51a0a2387d7cf5cfee0"
+      }
+    }
+  }
+}

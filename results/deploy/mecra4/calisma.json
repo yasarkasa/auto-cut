@@ -1,0 +1,134 @@
+{
+  "input": "mecra4.wav",
+  "source": {
+    "rate": 48000,
+    "channels": 1,
+    "frames": 274754880,
+    "seconds": 5724.06,
+    "subtype": "PCM_24"
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "torch": "2.8.0",
+    "transformers": "4.55.4",
+    "librosa": "0.11.0",
+    "scikit-learn": "1.6.1",
+    "soundfile": "0.14.0",
+    "soxr": "1.2.0",
+    "python": "3.12.16",
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "podcast_cut_tr": "1.0.0",
+    "recut": "Recut Türkçe / large-v3-turbo",
+    "frozen": "v1",
+    "early_numpy": "2.3.5"
+  },
+  "asr": {
+    "source_sha256": "5afe4a0102d75eb2eb5c751096b1224b5be38d82b052cbb134cf0d43a2d1c3a3",
+    "motor_sha256": "6239888f20881f8a1f80c21c05805d42a5223d1837e84545f268871ad4efeb8a",
+    "adapter_sha256": "8c14f4153ccf6a4be9ebece9f54ec84cc788967bfa593b0ae74790e9526adbd1",
+    "model_sha256": "b34fc29e4e11e0a25e812775dd67f4dd16fc2c8eb43d28ae25ff7d660ecb6379"
+  },
+  "model": "early",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "thresholds": [
+    0.43165784634936355,
+    0.44729649993922055,
+    0.43814392412599396,
+    0.46516610766539884,
+    0.4240172985965002
+  ],
+  "decision": ">=3 votes using per-seed thresholds",
+  "score": "mean seed probability",
+  "frozen_sha256": "f4d0a38442e6d7e204b6b200b137a0038bc1e7ba8ffc50b4cb39f51bfee5ebcf",
+  "pause_sha256": "58e04e32b537c4be00329bf6c5e49b4b82e58775c0ca2d279ffcc7807cb06503",
+  "pause_target_s": 0.14,
+  "pause_upper_s": 0.3,
+  "crossfade_ms": 10,
+  "units": 13309,
+  "early_cuts": 1924,
+  "pause_cuts": 941,
+  "output_seconds": 3706.35,
+  "output_frames": 177904800,
+  "output_channels": 1,
+  "elapsed_s": 487.55824216711335,
+  "invocation_s": 261.75902379199397,
+  "asr_precomputed": true,
+  "rtf": 0.08517699712566139,
+  "peak_rss_bytes": 3489890304,
+  "memory_scope": "largest per-process RSS, not summed across concurrent workers",
+  "stages": [
+    {
+      "stage": "decode",
+      "elapsed_s": 1.607064584037289,
+      "peak_rss_bytes": 51052544,
+      "rtf": 0.0002807560689505856
+    },
+    {
+      "stage": "recut",
+      "elapsed_s": 223.61166741605848,
+      "peak_rss_bytes": 3489890304,
+      "rtf": 0.03906522073773833,
+      "macos_footprint_bytes": 5645307288
+    },
+    {
+      "stage": "fillers",
+      "elapsed_s": 0.5804863750236109,
+      "peak_rss_bytes": 1150681088,
+      "rtf": 0.00010141165100009623,
+      "macos_footprint_bytes": 1139688792
+    },
+    {
+      "stage": "units",
+      "elapsed_s": 0.1696614579996094,
+      "peak_rss_bytes": 424067072,
+      "rtf": 2.964005583442686e-05
+    },
+    {
+      "stage": "bert",
+      "elapsed_s": 38.127965749939904,
+      "peak_rss_bytes": 529514496,
+      "rtf": 0.006661000365114953,
+      "macos_footprint_bytes": 2846557456
+    },
+    {
+      "stage": "xlsr",
+      "elapsed_s": 219.15042495797388,
+      "peak_rss_bytes": 905658368,
+      "rtf": 0.03828583644440727,
+      "macos_footprint_bytes": 28583561472
+    },
+    {
+      "stage": "prosody",
+      "elapsed_s": 42.80039299989585,
+      "peak_rss_bytes": 775438336,
+      "rtf": 0.007477278889441384,
+      "macos_footprint_bytes": 352289968
+    },
+    {
+      "stage": "early",
+      "elapsed_s": 1.38492458302062,
+      "peak_rss_bytes": 242663424,
+      "rtf": 0.00024194795006003082,
+      "macos_footprint_bytes": 114295504
+    },
+    {
+      "stage": "pause",
+      "elapsed_s": 0.009077874943614006,
+      "peak_rss_bytes": 424067072,
+      "rtf": 1.5859154068290698e-06
+    },
+    {
+      "stage": "render",
+      "elapsed_s": 2.343671665992588,
+      "peak_rss_bytes": 424067072,
+      "rtf": 0.00040944219068154205
+    }
+  ],
+  "max_worker_macos_footprint_bytes": 28583561472
+}

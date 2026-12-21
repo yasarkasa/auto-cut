@@ -1,0 +1,1 @@
+{"conditions": ["clean", "text_missing", "text_small_asr", "text_plain_whisper", "audio_noise_10db", "text_shuffled"], "boot": 2000, "seed": 0}

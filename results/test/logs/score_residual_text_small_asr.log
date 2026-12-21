@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/score.py", "--split", "test", "--candidates", "data/derived/test/units_residual.jsonl", "--durations", "configs/episode_durations.json", "--pred", "results/test/predictions/text_small_asr/*.jsonl", "--out", "results/test/eval/residual/text_small_asr", "--reference", "cutback|text_small_asr|seed0", "--boot", "2000", "--seed", "0"]
+wrote results/test/eval/residual/text_small_asr/scores_test.csv (43 runs, 8343 candidates)
+       93.14 real        92.34 user         0.34 sys
+           127614976  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8191  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+               57113  involuntary context switches
+        840530226622  instructions retired
+        393016743802  cycles elapsed
+           115933760  peak memory footprint

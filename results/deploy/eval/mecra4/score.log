@@ -1,0 +1,2 @@
+["python3", "evaluation/score.py", "--split", "test", "--boot", "2000", "--seed", "0", "--candidates", "results/deploy/private/mecra4/candidates.jsonl", "--durations", "results/deploy/eval/mecra4/duration.json", "--pred", "results/deploy/private/mecra4/predictions.jsonl", "--out", "results/deploy/eval/mecra4"]
+wrote results/deploy/eval/mecra4/scores_test.csv (1 runs, 9587 candidates)

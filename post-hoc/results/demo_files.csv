@@ -1,0 +1,7 @@
+passage,version,path,seconds,mark_s,peak,rms,gain,fade_ms,sha256
+tipik,cutback,post-hoc/demo/tipik_cutback.wav,133.976,79.858,0.940002,0.071519,0.9574520308160662,8.0,1aef9a77ac74c8b6e121f0260cfffc07734dcecc7fb378d6f706120002c33254
+tipik,cutback_early,post-hoc/demo/tipik_cutback_early.wav,133.292,79.61,0.940002,0.069121,0.9574520308160662,8.0,ce1ff66ba3377a7b83f97b3abf176d3a8f93dbf8de6aed33acc98418c2f81d4d
+tipik,eren,post-hoc/demo/tipik_eren.wav,126.184,76.442,0.939789,0.07276,0.9574520308160662,8.0,b826c1ee78a31448f7045f2118bf2e2b3c8751774fc28e8feebc84bf8ff8f092
+es_zamanli,cutback,post-hoc/demo/es_zamanli_cutback.wav,137.632,72.308,0.940002,0.066413,0.9711925526510697,8.0,cc2d40b68e0e20e8b158ae7ef5c056a2dbf13cddebb54303c0bef7efbc58db4b
+es_zamanli,cutback_early,post-hoc/demo/es_zamanli_cutback_early.wav,136.826,72.118,0.940002,0.063698,0.9711925526510697,8.0,532616d0a46f339bd6f22dad4ce22574aabd319ed8163233910ced314ac5efec
+es_zamanli,eren,post-hoc/demo/es_zamanli_eren.wav,128.456,68.076,0.940002,0.06694,0.9711925526510697,8.0,4d84365e014fc17ac7dcc0d5d92626cbd2bcc6526974900fe391673718334e0e

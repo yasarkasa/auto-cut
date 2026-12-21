@@ -1,0 +1,2 @@
+stage,episode,speaker,audio_s,elapsed_s,rtf,peak_rss_bytes,machine,os
+prepare,mecra4,both,5724.06,0.8263,0.0001444,526958592,arm64,Darwin

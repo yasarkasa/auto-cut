@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/score.py", "--split", "test", "--candidates", "data/derived/test/units_all.jsonl", "--durations", "configs/episode_durations.json", "--pred", "results/test/predictions/text_shuffled/*.jsonl", "--out", "results/test/eval/all/text_shuffled", "--reference", "cutback|text_shuffled|seed0", "--boot", "2000", "--seed", "0"]
+wrote results/test/eval/all/text_shuffled/scores_test.csv (43 runs, 9916 candidates)
+       91.34 real        90.61 user         0.42 sys
+           141197312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                9020  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               39934  involuntary context switches
+        983493635062  instructions retired
+        388062396276  cycles elapsed
+           133317184  peak memory footprint

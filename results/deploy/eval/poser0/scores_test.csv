@@ -1,0 +1,2 @@
+system,condition,seed,n,accept_true,restore,revert_true,recut,accuracy,balanced_accuracy,f1_pos,f1_revert,auc,corrections,seconds,corrections_per_10min,cpm_ci_low,cpm_ci_high,diff_cpm_ci_low,diff_cpm_ci_high,mcnemar_b_only_this,mcnemar_c_only_ref,mcnemar_p
+early,mono,0,4091,110,90,3813,78,0.9589342459056466,0.781023598868301,0.5670103092783506,0.9784449576597384,0.8055369301301236,168,1814.6386666666667,55.54824872389655,41.515151515151516,74.3949759695043,,,,,

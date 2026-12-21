@@ -1,0 +1,120 @@
+{
+  "tag": "dbd2af59f01cb1e67b6176879f28f6949dce1fa5",
+  "base_sha256": "f4d0a38442e6d7e204b6b200b137a0038bc1e7ba8ffc50b4cb39f51bfee5ebcf",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train": [
+    "mecra1",
+    "mecra2",
+    "mecra3"
+  ],
+  "rule_dur": {
+    "dur_max_s": 0.0,
+    "rms_max": 0.0
+  },
+  "rule_filler": "fixed v1",
+  "selection": "median of dev folds by seed",
+  "late": "C=1, OOF audio/text probabilities from dev123",
+  "settings": {
+    "early_no_ssl": [
+      {
+        "C": 0.01,
+        "threshold": 0.4348902424263972
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.40934077885973724
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.38869568849745256
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.4127453837761288
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.4167038864277316
+      }
+    ],
+    "early_no_bert": [
+      {
+        "C": 0.01,
+        "threshold": 0.5251135241096377
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.4317881162174416
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.4747442844065285
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.39515038133728536
+      },
+      {
+        "C": 0.01,
+        "threshold": 0.4325949936383442
+      }
+    ],
+    "text_lex_only": [
+      {
+        "C": 0.0001,
+        "threshold": 1.0
+      },
+      {
+        "C": 0.0001,
+        "threshold": 1.0
+      },
+      {
+        "C": 0.0001,
+        "threshold": 1.0
+      },
+      {
+        "C": 0.0001,
+        "threshold": 1.0
+      },
+      {
+        "C": 0.0001,
+        "threshold": 1.0
+      }
+    ],
+    "late": [
+      {
+        "C": 1.0,
+        "threshold": 0.4682483411903642
+      },
+      {
+        "C": 1.0,
+        "threshold": 0.42917890549159227
+      },
+      {
+        "C": 1.0,
+        "threshold": 0.422396123830551
+      },
+      {
+        "C": 1.0,
+        "threshold": 0.3867261870060204
+      },
+      {
+        "C": 1.0,
+        "threshold": 0.44774184752955554
+      }
+    ]
+  },
+  "hashes": {
+    "results/test/auxiliary/seed_0.joblib": "e5dfa6a15943adfcd3f185c9510c70c5f053b9c493d7d33827deaa0ee0e3b603",
+    "results/test/auxiliary/seed_1.joblib": "c417b08b5b18946a7ccf6497aec4a3564462d831f3655fa27b1a8e05d103c6ea",
+    "results/test/auxiliary/seed_2.joblib": "b884f3eee3354a684db0a05d6a94ca4e9b14bed380b6054e2d9b6c96dadd06d6",
+    "results/test/auxiliary/seed_3.joblib": "d152bfb7df22b93fabfa8aad1f5ca5ddf36b260feaaa59aae8d2423769912c88",
+    "results/test/auxiliary/seed_4.joblib": "58ccd84e67bff62885ef87074243ed0d4099dfea6504ea21b234c52be5d19153"
+  }
+}

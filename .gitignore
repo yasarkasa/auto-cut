@@ -48,3 +48,15 @@ data/derived/test/
 results/test/predictions/
 results/test/private/
 post-hoc/private/
+
+results/deploy/private/
+/results/deploy/*/kesimler_full.csv
+
+# Authorized publication subset
+!/results/frozen/seed_[0-4].joblib
+!/examples/tipik_ham.wav
+!/examples/tipik_eren.wav
+!/examples/tipik_urun.wav
+/evaluation/results/test/listen_list.csv
+/evaluation/results/test/top_words.csv
+/reproduction/

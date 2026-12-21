@@ -1,0 +1,2 @@
+["python3", "evaluation/check_leakage.py", "--candidates", "results/deploy/private/poser0/candidates.jsonl", "--feature-columns", "results/v1/columns.json", "--pred", "results/deploy/private/poser0/predictions.jsonl"]
+leakage checks passed (4406 candidates, 4406 prediction rows)

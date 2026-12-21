@@ -1,0 +1,20 @@
+["<local>/bin/time", "-l", "python3", "evaluation/check_leakage.py", "--candidates", "data/derived/test/units_all.jsonl", "--feature-columns", "results/v1/columns.json", "--pred", "results/test/predictions/text_missing/*.jsonl"]
+leakage checks passed (13940 candidates, 376380 prediction rows)
+        1.19 real         1.13 user         0.05 sys
+           465911808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               28764  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                 842  involuntary context switches
+         14585102636  instructions retired
+          5110699227  cycles elapsed
+           458441520  peak memory footprint

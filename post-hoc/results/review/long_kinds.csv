@@ -1,0 +1,8 @@
+group,kind,count,cuts,Eren,types,p50,p90,longest,repeated_types
+ge1,word,277,270,233,196,1.26,1.9080000000000001,3.34,bu (11) | bir (8) | çok (7) | nathan (6) | başka (5) | daha (4) | şunu (4) | gerçekten (4)
+ge1,voiced_gap,1,1,1,0,1.03,1.03,1.03,
+gt1,word,267,260,226,192,1.28,1.92,3.34,bu (11) | bir (7) | çok (7) | başka (5) | daha (4) | nathan (4) | şunu (4) | gerçekten (4)
+gt1,voiced_gap,1,1,1,0,1.03,1.03,1.03,
+eq1,word,10,10,7,9,1.0,1.0,1.0,nathan (2)
+lt1,word,9261,1296,6407,2630,0.28,0.56,0.98,bir (455) | bu (166) | ve (159) | yani (157) | şey (150) | da (141) | böyle (138) | o (134)
+lt1,voiced_gap,377,144,251,0,0.22,0.5,0.94,

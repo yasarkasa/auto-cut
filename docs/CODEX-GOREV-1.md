@@ -13,9 +13,9 @@ Cutback (Premiere eklentisi) Eren'in Türkçe podcast kayıtlarında otomatik k�
 
 ## 1. Çalışma düzeni
 
-- Yeni ve ayrı bir klasör kullan: `~/Documents/GitHub/podcast-cut-tr/` (git, ileride public olacak).
+- Yeni ve ayrı bir klasör kullan: `./` (git, ileride public olacak).
 - Teslim edilmiş ilk ödev klasörüne **dokunma.**
-- Ham ses, `.prproj` ve kaynak klasörü (`~/Documents/Sinekedi/`) **yalnız okunur.** Önce kopyala, kopya üzerinde çalış.
+- Ham ses, `.prproj` ve kaynak klasörü (`<local>/Sinekedi/`) **yalnız okunur.** Önce kopyala, kopya üzerinde çalış.
 - Büyük ses dosyaları, gömmeler ve kişisel veriler git'e girmez (`.gitignore`). `data/derived/` altındaki küçük jsonl/csv dosyaları git'e girebilir.
 - Her script `results/` altına çıktı yazar. Elle sayı yazma.
 - Claude yalnız okuyarak bu klasörü inceleyecek. Claude'un kodu `evaluation/` altına gelecek. Bu klasöre yazma, oradaki dosyaları içe aktarma.

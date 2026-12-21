@@ -1,0 +1,11 @@
+text_lex (13940, 4)
+bert mps
+0 13940
+2048 13940
+4096 13940
+6144 13940
+8192 13940
+10240 13940
+12288 13940
+text_bert (13940, 768)
+{'stage': 'small', 'episode': 'mecra4', 'speaker': 'both', 'audio_s': 5724.06, 'elapsed_s': 35.1415, 'rtf': 0.0061393, 'peak_rss_bytes': 592478208, 'machine': 'arm64', 'os': 'Darwin'}

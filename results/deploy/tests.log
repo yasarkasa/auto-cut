@@ -1,0 +1,13 @@
+test_join_and_edges (podcast_cut_tr.test_edit.EditTests.test_join_and_edges) ... ok
+test_mixed_decode (podcast_cut_tr.test_edit.EditTests.test_mixed_decode) ... ok
+test_no_recognized_words (podcast_cut_tr.test_edit.EditTests.test_no_recognized_words) ... ok
+test_removed_middle (podcast_cut_tr.test_edit.EditTests.test_removed_middle) ... ok
+test_short_and_long (podcast_cut_tr.test_edit.EditTests.test_short_and_long) ... ok
+test_v1 (podcast_cut_tr.test_edit.EditTests.test_v1) ... ok
+test_very_short_fragments (podcast_cut_tr.test_edit.EditTests.test_very_short_fragments) ... ok
+test_voiced_island (podcast_cut_tr.test_edit.EditTests.test_voiced_island) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK

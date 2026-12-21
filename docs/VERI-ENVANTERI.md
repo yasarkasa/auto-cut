@@ -1,6 +1,6 @@
 # Veri envanteri: geçmiş podcast kurguları (ilk bakış)
 
-**Tarih:** 19 Aralık 2026 · **Hazırlayan:** Claude · **Yöntem:** `~/Documents` klasörü salt okunur erişimle tarandı. Hiçbir dosya değiştirilmedi. Premiere projeleri (`.prproj`, gzip XML) hızlı bir Python betiğiyle okundu. **Aşağıdaki sayılar ilk bakış tahminidir, doğrulanmış ölçüm değildir.**
+**Tarih:** 19 Aralık 2026 · **Hazırlayan:** Claude · **Yöntem:** `<local>/Documents` klasörü salt okunur erişimle tarandı. Hiçbir dosya değiştirilmedi. Premiere projeleri (`.prproj`, gzip XML) hızlı bir Python betiğiyle okundu. **Aşağıdaki sayılar ilk bakış tahminidir, doğrulanmış ölçüm değildir.**
 
 ## 1. Ne var?
 

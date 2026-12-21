@@ -1,0 +1,43 @@
+{
+  "candidates": "data/derived/test/units_all.jsonl",
+  "split": "test",
+  "n_candidates": 9916,
+  "n_accept": 1711,
+  "seconds": 5724.06,
+  "episodes": [
+    "mecra4"
+  ],
+  "window_s": 180.0,
+  "boot": 2000,
+  "seed": 0,
+  "reference": "cutback|text_missing|seed0",
+  "prediction_files": [
+    "results/test/predictions/text_missing/audio_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/audio_text_missing_1.jsonl",
+    "results/test/predictions/text_missing/audio_text_missing_2.jsonl",
+    "results/test/predictions/text_missing/audio_text_missing_3.jsonl",
+    "results/test/predictions/text_missing/audio_text_missing_4.jsonl",
+    "results/test/predictions/text_missing/cutback+early_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/cutback+early_text_missing_1.jsonl",
+    "results/test/predictions/text_missing/cutback+early_text_missing_2.jsonl",
+    "results/test/predictions/text_missing/cutback+early_text_missing_3.jsonl",
+    "results/test/predictions/text_missing/cutback+early_text_missing_4.jsonl",
+    "results/test/predictions/text_missing/cutback_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/early_no_bert_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/early_no_bert_text_missing_1.jsonl",
+    "results/test/predictions/text_missing/early_no_bert_text_missing_2.jsonl",
+    "results/test/predictions/text_missing/early_no_bert_text_missing_3.jsonl",
+    "results/test/predictions/text_missing/early_no_bert_text_missing_4.jsonl",
+    "results/test/predictions/text_missing/early_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/early_text_missing_1.jsonl",
+    "results/test/predictions/text_missing/early_text_missing_2.jsonl",
+    "results/test/predictions/text_missing/early_text_missing_3.jsonl",
+    "results/test/predictions/text_missing/early_text_missing_4.jsonl",
+    "results/test/predictions/text_missing/late_text_missing_0.jsonl",
+    "results/test/predictions/text_missing/late_text_missing_1.jsonl",
+    "results/test/predictions/text_missing/late_text_missing_2.jsonl",
+    "results/test/predictions/text_missing/late_text_missing_3.jsonl",
+    "results/test/predictions/text_missing/late_text_missing_4.jsonl",
+    "results/test/predictions/text_missing/rule_dur_text_missing_0.jsonl"
+  ]
+}

@@ -1,0 +1,8 @@
+0
+2000
+4000
+6000
+8000
+10000
+12000
+{'stage': 'noise_pros', 'episode': 'mecra4', 'speaker': 'both', 'audio_s': 5724.06, 'elapsed_s': 185.2426, 'rtf': 0.0323621, 'peak_rss_bytes': 686260224, 'machine': 'arm64', 'os': 'Darwin'}

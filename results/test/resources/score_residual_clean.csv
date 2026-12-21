@@ -1,0 +1,2 @@
+stage,episode,speaker,audio_s,elapsed_s,rtf,peak_rss_bytes,machine,os
+score_residual_clean,mecra4,both,5724.06,91.3549,0.0159598,210059264,arm64,Darwin

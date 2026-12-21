@@ -1,0 +1,17 @@
+{
+  "candidates": "results/deploy/private/mecra4/candidates.jsonl",
+  "split": "test",
+  "n_candidates": 9587,
+  "n_accept": 1561,
+  "seconds": 5724.06,
+  "episodes": [
+    "mecra4"
+  ],
+  "window_s": 180.0,
+  "boot": 2000,
+  "seed": 0,
+  "reference": "cutback|clean|seed0",
+  "prediction_files": [
+    "results/deploy/private/mecra4/predictions.jsonl"
+  ]
+}
