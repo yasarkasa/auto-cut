@@ -4,7 +4,7 @@ author: "Eren Kahraman · YZM5110 Multimodal Learning · Practical Project"
 date: "23 December 2026"
 ---
 
-> **DRAFT v0.3 (21 Dec 2026), drafted by Claude for Eren to review and own.** Every number below comes from a script output in the repository and is tagged with its file in `[[...]]`. v0.2: Claude checked every tag against the files (commit `1aab00c`) and added an independent error analysis. v0.3: corrections from Codex's independent review (`docs/CODEX-REVIEW.md`, commit `db6dbc2`); Claude re-computed the count-matched comparison independently and obtained the same per-seed values. Delete this box and the tags before submission.
+> **DRAFT v0.3.1 (21 Dec 2026), drafted by Claude for Eren to review and own.** Every number below comes from a script output in the repository and is tagged with its file in `[[...]]`. v0.2: Claude checked every tag against the files (commit `1aab00c`) and added an independent error analysis. v0.3: corrections from Codex's independent review (`docs/CODEX-REVIEW.md`, commit `db6dbc2`); Claude re-computed the count-matched comparison independently and obtained the same per-seed values. Delete this box and the tags before submission.
 
 **Repository:** `TODO(Eren): public URL after making the repo public` · **Submitted commit:** tag `submission` (to be created on the final commit) · **Pre-test freeze:** commit `dbd2af5`, tag `pre-test-freeze`
 
@@ -148,7 +148,7 @@ input.wav ─┬─ XLS-R 300M layer 12 (frozen) ── mean over unit ±0.5 s �
 ```
 *Figure 1. The deployed tool. Only the PCA projections and the logistic regression weights are learned; the encoders are frozen and the pause rule is a fixed estimate.*
 
-The package `podcast_cut_tr/` holds the deployed tool: `recut.py` (transcription through Recut Türkçe), `blocks.py` (feature blocks), `infer.py` (the 5 frozen seed models and the vote), `render.py` (pause rule and crossfade rendering) and `telemetry.py` (time and memory). The single command is `python -m podcast_cut_tr edit input.wav --out out/`. It writes the edited `kurgu.wav`, the list of cuts with times and scores (`kesimler.csv`), and a run record (`calisma.json`). The research pipeline (`scripts/`) and the independent evaluation (`evaluation/`) are kept separate from the tool.
+The package `podcast_cut_tr/` holds the deployed tool: `recut.py` (transcription through Recut Türkçe), `blocks.py` (feature blocks), `infer.py` (the 5 frozen seed models), `__main__.py` (the command line and the majority vote), `render.py` (pause rule and crossfade rendering) and `telemetry.py` (time and memory). The single command is `python -m podcast_cut_tr edit input.wav --out out/`. It writes the edited `kurgu.wav`, the list of cuts with times and scores (`kesimler.csv`), and a run record (`calisma.json`). The research pipeline (`scripts/`) and the independent evaluation (`evaluation/`) are kept separate from the tool.
 
 ---
 
@@ -253,12 +253,12 @@ All numbers in this section are for `early` on MECRA 4, averaged over the 5 seed
 | Single speaker | 9,067 | 16.3% | 59.0% | 90.4% | 7.7% |
 
 - **Short units are the main failure.** Most missed cuts are short words: below 0.5 s the model finds only 13–34% of the editor's cuts.
-- **Long units are a label artefact, not an easy success.** Of the 271 positive units of 1 s or longer, only 27 were fully removed; 244 passed the 50% rule with some audio kept, and most of them are largely silent inside the ASR word interval (median 62% quiet frames versus 35% for shorter positive words) [[post-hoc/results/review/long_spans.csv]], [[post-hoc/results/review/word_energy.csv]]. These are mostly pauses inside long ASR word intervals that the editor tightened, not words removed. Removing them post-hoc lowers `none` from 179.3 to 150.9 but leaves `early` (86.1) and `audio` (89.8) almost unchanged [[post-hoc/results/review/short_units.csv]]. The headline gain over `none` is therefore partly inflated by easy units; against `none` without them it is 64.8 rather than 93.0 corrections per 10 minutes. Corrections per 10 minutes count unit decisions, not editing time saved.
+- **Long units are a label artefact, not an easy success.** Of the 271 positive units of 1 s or longer, only 27 were fully removed; 244 passed the 50% rule with some audio kept, and most of them are largely silent inside the ASR word interval (median 62% quiet frames versus 35% for shorter positive words) [[post-hoc/results/review/long_spans.csv]], [[post-hoc/results/review/word_energy.csv]]. This is consistent with the editor tightening pauses inside long ASR word intervals rather than removing words, although an energy measure cannot confirm which sounds were kept. Excluding all units of 1 s or longer post-hoc lowers `none` from 179.3 to 150.9 but leaves `early` (86.1) and `audio` (89.8) almost unchanged [[post-hoc/results/review/short_units.csv]]. The headline gain over `none` is therefore partly inflated by these units; against `none` without them it is 64.8 rather than 93.0 corrections per 10 minutes. Corrections per 10 minutes count unit decisions, not editing time saved.
 - **Tempo cuts of ordinary words.** The most frequently missed tokens are untranscribed voiced regions (63) and `bir` (33), `bu` (16), then `şey`, `ya`, `yani`, `ben`, `aslında`, `çünkü`, `hani` (seed 0) [[evaluation/results/test/top_words.csv]]. Several of these are fillers in context, but `bir`, `bu` and `ben` are mostly tempo or false-start cuts that local evidence cannot separate from fluent use.
 - **Untranscribed voiced regions are the least reliable unit.** Their error rate is 22.7%, and one in five of their predicted cuts is wrong. These regions mix breaths, laughter, fillers and microphone bleed.
 - **Overlapping speech.** The error rate doubles where both speakers talk (14.8% versus 7.7%); the development set shows the same pattern (15.6% versus 7.5%) [[results/error_analysis/overlap.csv]]. In the single-channel tool, a backchannel (`Aynen`, `Evet`) over the other speaker cannot be removed separately, and cutting it removes the speech under it. See the failure demo (§6.7).
 - **Confident wrong cuts.** The highest-scoring wrong cuts are a short standalone backchannel (`Aynen.`), a number at the start of a sentence, a sentence-initial `Ve`, and an untranscribed region between two sentences [[evaluation/results/test/listen_list.csv]].
-- **Noise** removes almost all of the model's cuts: at 10 dB SNR `early` makes 4.4 wrong cuts and misses 1,496.6 editor cuts [[post-hoc/results/conditions.csv]]. The model fails safe (it keeps the audio) rather than damaging it.
+- **Noise** removes almost all of the model's cuts: at 10 dB SNR `early` makes 4.4 wrong cuts and misses 1,496.6 editor cuts [[post-hoc/results/conditions.csv]]. Under this noise the model makes almost no cuts, so the tool would return audio close to the raw input apart from the pause rule. This was measured on the unit decisions only; we did not test an end-to-end ASR failure.
 
 ### 6.7 Demonstrations
 
@@ -269,9 +269,9 @@ Both demos were **selected after looking at the outcomes**. The typical passage 
 ## 7. Limitations and conclusions
 
 - **One editor, two shows, six episodes, one held-out MECRA episode.** CIs are cluster bootstraps within episodes and do not cover between-episode variance.
-- **Labels are the editor's final timeline.** They mix disfluency removal with tempo choices, and partial edits are excluded as ambiguous.
+- **Labels are the editor's final timeline.** They mix disfluency removal with tempo choices, and units with less than half of their duration removed are excluded as ambiguous, while units with at least half removed count as cut.
 - **The competitor comparison rests on one episode** (MECRA 2). Original Cutback output was not preserved for the others.
-- **Both modalities derive from one microphone signal.** The measured text benefit is small, not unit-specific, and comes mainly from fewer wrong cuts rather than better ranking.
+- **Both modalities derive from one microphone signal.** The measured text benefit is small, not unit-specific, and was measured on one test episode; most of it remains at an equal number of cuts.
 - **The fusion gain is concentrated on one speaker** (the author's own track), so it may not transfer to other speakers.
 - **Simple baselines are weak.** The duration rule collapsed to keeping everything on every development fold, and the filler rule is worse than keeping everything. Beating them does not mean beating every reasonable rule.
 - **Positive labels include tightened pauses** inside long ASR word intervals (§6.6), so a cut label is a timeline fact, not a certified removed word.
@@ -284,7 +284,7 @@ Both demos were **selected after looking at the outcomes**. The typical passage 
 ## 8. Reproducibility
 
 - **Environment:** Python 3.12 on Apple silicon, packages pinned in `requirements-de.txt` (plus an inference-only NumPy 2.3.5 layer, see `README.md`). Encoder revisions are pinned in `docs/DEV-DE.md` and `README.md`; Recut Türkçe, XLS-R, BERTurk and Whisper are external dependencies (`THIRD_PARTY.md`).
-- **Public, audio-free scoring:** the repository contains unit tables without transcript text, the 5 frozen models, all prediction files and all score files. `python3 -B evaluation/test_scoring.py` runs the scorer's 9 tests; `python3 -B scripts/reproduce.py test` (and `dev`, `mecra4`, `poser0`, `poser2bonus`) re-computes every score table; `python3 -B post-hoc/review_diagnostics.py` re-computes the review analyses. A fresh clone reproduced §6.2 exactly (`reproduction/clean-clone.log`).
+- **Public, audio-free scoring:** the repository contains unit tables without transcript text, the 5 frozen models, the saved prediction files and the score files. The predictions themselves cannot be regenerated without the private audio features. `python3 -B evaluation/test_scoring.py` runs the scorer's 9 tests; `python3 -B scripts/reproduce.py test` (and `dev`, `mecra4`, `poser0`, `poser2bonus`) re-computes the score tables from the saved predictions; `python3 -B post-hoc/review_diagnostics.py` re-computes the review analyses that do not need transcripts. A fresh clone reproduced all 83 result rows exactly with Python 3.12 (`reproduction/clean-clone.log`).
 - **Private reconstruction:** the full pipeline from Premiere projects to the test run (`README.md`, "Private research workflow") needs the raw recordings, projects and transcripts, which are not public. The word-class rows of §6.6 need the transcript text.
 - **Seeds:** 0–4 for every learned system; per-seed results are in the CSV files.
 - **Runnable example:** `python -m podcast_cut_tr edit examples/tipik_ham.wav --out reproduction/example`.
