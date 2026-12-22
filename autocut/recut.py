@@ -11,11 +11,13 @@ import numpy as np
 import soundfile as sf
 import soxr
 
-from .models import ROOT, resolve, sha
+from . import control
+from .models import NUMBA, ROOT, resolve, sha
 
 MOTOR = Path(__file__).with_name("asr") / "transkript.py"
-# The adapter rename and translation preserve the transcription pipeline.
-PRE_RENAME_ADAPTER_SHA256 = "b4290b85229b5b9886654ee402e108307b34f230cccddf41a1b17663757f4284"
+# Earlier adapters with the same transcription pipeline: before the rename, and report v1.0.
+PRIOR_ADAPTERS = ("b4290b85229b5b9886654ee402e108307b34f230cccddf41a1b17663757f4284",
+                  "7e32181316e3722e9c531b8a912b4296c5be64e280aff8bfa937f80010c07a05")
 
 def save(path,obj):
     tmp=path.with_suffix(".tmp")
@@ -36,12 +38,14 @@ def decode(source,pcm):
         return dict(rate=sr,channels=audio.channels,frames=audio.frames,seconds=audio.frames/sr,subtype=audio.subtype)
 
 def call(cmd,work,stage,env=None,silent_ok=False):
+    control.check()
     log=work/(stage+".log")
     start=time.perf_counter()
     print(stage,flush=True)
     with log.open("w") as f:
         with subprocess.Popen(["/usr/bin/time","-l",*cmd],cwd=work,env=env,stdout=f,stderr=f,stdin=subprocess.PIPE) as p:
-            code=p.wait()
+            code=control.wait(p)
+    control.check()
     logtext=log.read_text()
     silent=bool(silent_ok and code==3 and "konusma_yok" in logtext)
     if code and not silent:raise RuntimeError(stage+"\n"+logtext[-3500:])
@@ -61,8 +65,8 @@ def recut(source, work, model=None):
                dependencies_sha256=sha(ROOT / "requirements-asr.txt"))
     if meta.exists():
         prior = json.loads(meta.read_text())
-        legacy_key = dict(key, adapter_sha256=PRE_RENAME_ADAPTER_SHA256)
-        if (prior["key"] not in (key, legacy_key) or sha(transcript) != prior["transcript_sha256"]
+        accepted = [key, *(dict(key, adapter_sha256=old) for old in PRIOR_ADAPTERS)]
+        if (prior["key"] not in accepted or sha(transcript) != prior["transcript_sha256"]
                 or sha(pcm) != prior["pcm_sha256"]):
             raise ValueError("The cached transcript does not match the input.")
         return prior
@@ -70,7 +74,7 @@ def recut(source, work, model=None):
     records = [dict(stage="decode", elapsed_s=time.perf_counter()-started,
                     peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)]
     env = dict(os.environ, HF_HUB_OFFLINE="1", HF_HOME=str(work/"hf"), PYTHONPATH=str(ROOT),
-               NUMBA_CACHE_DIR=str(Path(sys.prefix)/"numba"), TOKENIZERS_PARALLELISM="false")
+               NUMBA_CACHE_DIR=str(NUMBA), TOKENIZERS_PARALLELISM="false")
     first = work / "first.json"
     # Never reuse a partial run with a missing or unverified receipt.
     first.unlink(missing_ok=True)

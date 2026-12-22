@@ -4,11 +4,16 @@ import json
 from pathlib import Path
 import re
 import secrets
+import shutil
 import tempfile
 import threading
+import traceback
 import webbrowser
 
+from . import control
 from .analysis import DENSITY
+from .inputs import FORMATS
+from .models import DownloadError
 from .recut import ROOT
 
 
@@ -25,6 +30,17 @@ def waveform(path):
     return [round(p/scale, 4) for p in peaks]
 
 
+FULL = "The disk is full. Free some space and try again."
+
+
+def explain(exc, folder):
+    if shutil.disk_usage(folder).free < 100_000_000 or "No space left on device" in str(exc):
+        return FULL
+    if isinstance(exc, (ValueError, DownloadError)):
+        return str(exc)
+    return "Editing failed. See the log for details."
+
+
 class Session:
     def __init__(self, root, editor, model):
         self.root, self.editor, self.model = root, editor, model
@@ -32,26 +48,30 @@ class Session:
         self.jobs = {}
         self.prefix = "/" + secrets.token_urlsafe(24) + "/"
 
-    def start(self, key, paths, density, stems):
+    def start(self, key, paths, options):
+        control.reset()
         self.jobs[key] = {"stage":"asr", "index":1, "count":len(paths)}
         def progress(stage, i, n):
+            control.check()
             self.jobs[key] = dict(stage=stage, index=i, count=n)
 
         def work():
             try:
-                result = self.editor(paths, self.root/key, density=density, stems=stems,
+                result = self.editor(paths, self.root/key, **options,
                                      asr_model=self.model, progress=progress)
-                self.jobs[key] = dict(stage="done", seconds=result["source"]["seconds"],
+                end = dict(stage="done", seconds=result["source"]["seconds"],
                                       output=result["output_seconds"], warning=result["warning"],
-                                      peaks=waveform(self.root/key/result["files"][0]), files=result["files"], cuts=result["early_cuts"]+result["pause_cuts"])
+                                      peaks=waveform(self.root/key/result["files"][0]), files=result["files"], cuts=result["early_cuts"]+result["pause_cuts"],
+                           protected=result["speech_protection"]["protected_seconds"])
+            except control.Cancelled:
+                end = dict(stage="cancelled")
             except Exception as exc:
-                print("Editing failed:", exc, flush=True)
-                message = str(exc) if isinstance(exc, ValueError) else "Editing failed. Check Terminal for details."
-                self.jobs[key] = dict(stage="error", message=message)
-            finally:
-                for path in paths:
-                    path.unlink(missing_ok=True)
-                self.lock.release()
+                traceback.print_exc()
+                end = dict(stage="error", message=explain(exc, self.root))
+            for path in paths:
+                path.unlink(missing_ok=True)
+            self.lock.release()
+            self.jobs[key] = end
         threading.Thread(target=work, daemon=True).start()
 
 
@@ -132,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
         key, _, name = route.partition("/")
         job = self.session.jobs.get(key)
         if job and name == "status":
-            return self.respond(job)
+            return self.respond(dict(job, note=control.note))
         if job and job["stage"] == "done" and name in job["files"]:
             mime = {"wav":"audio/wav", "csv":"text/csv; charset=utf-8", "json":"application/json"}
             return self.file(self.session.root/key/name, mime[name.split(".")[-1]])
@@ -145,11 +165,25 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("X-Auto-Cut") != "1":
             return self.send_error(403)
         if route == "new":
+            # The page shows one result at a time, so earlier copies can go.
+            for old in [k for k, job in self.session.jobs.items() if job["stage"] in ("done", "error", "cancelled")]:
+                self.session.jobs.pop(old)
+                shutil.rmtree(self.session.root/old, ignore_errors=True)
+            # The page estimates the space for the copy, the analysis files and the output.
+            try:
+                need = int(json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 1024)))["need"])
+            except (TypeError, ValueError, KeyError):
+                return self.send_error(400)
+            if shutil.disk_usage(self.session.root).free < need + 200_000_000:
+                return self.respond({"message":FULL}, 507)
             key = secrets.token_hex(16)
             (self.session.root/key).mkdir()
             self.session.jobs[key] = {"stage":"upload"}
             return self.respond({"key":key})
         key, _, action = route.partition("/")
+        if action == "cancel" and key in self.session.jobs:
+            control.stopping.set()
+            return self.respond({"stopping":True})
         if self.session.jobs.get(key,{}).get("stage") != "upload":
             return self.send_error(404)
         folder = self.session.root/key
@@ -157,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         if not size.isdecimal() or self.headers.get("Transfer-Encoding"):
             return self.send_error(411)
         left = int(size)
-        if re.fullmatch(r"input[0-9]+\.wav", action):
+        if re.fullmatch(rf"input[0-9]+\.({'|'.join(FORMATS)})", action):
             path = folder/action
             with path.open("xb") as f:
                 while left:
@@ -172,14 +206,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             options = json.loads(self.rfile.read(left))
             density = options["density"]
-            paths = sorted(folder.glob("input*.wav"), key=lambda p:int(p.stem[5:]))
+            paths = sorted(folder.glob("input*"), key=lambda p:int(p.stem[5:]))
             if not paths or density not in DENSITY or len(paths) != options["count"]:
                 raise ValueError
         except (TypeError, ValueError, KeyError):
             return self.respond({"message":"Check the selected recordings and cut density."}, 400)
         if not self.session.lock.acquire(blocking=False):
             return self.respond({"message":"An edit is already in progress. Wait for it to finish."}, 409)
-        self.session.start(key, paths, density, options.get("stems") is True)
+        self.session.start(key, paths, dict(density=density, stems=options.get("stems") is True,
+                                            speech_protection=options.get("protect") is not False,
+                                            trim_ends=options.get("trim") is True))
         self.respond({"started":True})
 
 

@@ -27,12 +27,12 @@
    <div id="drop">
      <canvas id="art" aria-hidden="true"></canvas>
      <div class="prompt">
-      <h2>Drop WAV files here</h2>
+      <h2>Drop recordings here</h2>
       <p>One recording or synchronized microphone tracks</p>
       <button class="select" id="browse"><svg><use href="#up"/></svg>Choose files</button>
      </div>
    </div>
-   <input id="files" type="file" multiple accept=".wav,audio/wav" hidden>
+   <input id="files" type="file" multiple accept=".wav,.m4a,.mp3,.aac,.mp4,.aif,.aiff,.caf,.flac" hidden>
    <div id="list"></div>
    <button id="more" class="light" hidden><svg><use href="#plus"/></svg>Add a microphone track</button>
    <fieldset id="settings"><legend>Cut density</legend>
@@ -44,15 +44,18 @@
        <label><input type="radio" name="density" value="aggressive">
         <span><strong>Aggressive</strong>More cuts</span></label>
      </div>
-     <label id="stemsLabel" hidden><input id="stems" type="checkbox">Also export a WAV for each microphone</label>
+     <label class="option"><input id="protect" type="checkbox" checked>Protect speech inside cuts (off: more cuts, more lost words)</label>
+     <label class="option"><input id="trim" type="checkbox" checked>Shorten silence at the start and end</label>
+     <label class="option" id="stemsLabel" hidden><input id="stems" type="checkbox">Also export a WAV for each microphone</label>
    </fieldset>
-   <div class="actions"><p id="tip">Your original files are kept.</p>
+   <div class="actions"><p id="tip">WAV, M4A, MP3, AIFF, CAF or FLAC. Your original files are kept.</p>
    <button class="primary" id="edit" disabled><svg><use href="#scissors"/></svg>Edit</button></div>
  </section>
  <section id="busy" hidden role="status">
     <div id="stage"></div><progress max="5"></progress>
     <ol><li>Transcription</li><li>Features</li><li>Cuts</li><li>Rendering</li></ol>
-    <p>Models download on first use. Keep Terminal open.</p>
+    <div class="actions"><p>Models download on first use. Keep Auto-Cut open.</p>
+    <button class="light" id="cancel">Cancel</button></div>
  </section>
  <section id="ready" hidden>
    <div class="duration"><span id="before"></span><span class="arrow">→</span><strong id="after"></strong><small id="saved"></small></div>

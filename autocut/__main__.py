@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__, protect
 from .analysis import DENSITY, prepare, extract, vote
 from .infer import frozen
+from .inputs import as_wav
 from .models import MODELS, resolve
 from .multitrack import validate, mix, consensus
 from .noise import warning
@@ -19,11 +20,15 @@ from .render import plan, render, cuts_csv
 from .telemetry import enrich
 
 
-def edit(source, out, audit=None, *, density="normal", asr_model=None,
-         stems=False, speech_protection=True, progress=lambda stage, i, n: None):
-    started = time.perf_counter()
+def edit(source, out, audit=None, **options):
     sources = [source] if isinstance(source, (str, Path)) else source
-    sources = [Path(p).resolve(strict=True) for p in sources]
+    with as_wav([Path(p).resolve(strict=True) for p in sources]) as wavs:
+        return edit_wavs(wavs, out, audit, **options)
+
+
+def edit_wavs(sources, out, audit=None, *, density="normal", asr_model=None, stems=False,
+              speech_protection=True, trim_ends=False, progress=lambda stage, i, n: None):
+    started = time.perf_counter()
     info = validate(sources)
     n = len(sources)
     if density not in DENSITY:
@@ -81,7 +86,7 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
             protected_tracks.append(protected)
             protected_seconds.append(seconds)
         combined = protected_tracks[0] if n == 1 else consensus(protected_tracks, dirs, info)
-        edits, kept = plan(combined, info, pause)
+        edits, kept = plan(combined, info, pause, trim_ends)
         measure("pause", t)
         t = time.perf_counter()
         raw = sources[0]
@@ -121,12 +126,13 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
             density=density, minimum_votes=DENSITY[density], warning=notice,
             noise_threshold_db=threshold, noise_contrast_db=contrasts,
             speech_protection=protect.receipt(speech_protection, protected_seconds),
+            trim_ends=trim_ends,
             decision=f">={DENSITY[density]} votes using per-seed thresholds",
             score="mean seed probability", frozen_sha256=sha(ROOT/"configs/frozen.json"),
             pause_sha256=sha(settings), pause_target_s=pause["target_s"],
             pause_upper_s=pause["upper_s"], crossfade_ms=10, units=sum(map(len,tracks)),
-            early_cuts=sum(e["reason"]!="pause" for e in edits),
-            pause_cuts=sum(e["reason"]=="pause" for e in edits),
+            early_cuts=sum(e["reason"].startswith("early_") for e in edits),
+            pause_cuts=sum(not e["reason"].startswith("early_") for e in edits),
             output_seconds=frames/info["rate"], output_frames=frames, output_channels=1,
             elapsed_s=wall, invocation_s=elapsed, asr_precomputed=any(r["cached"] for r in reports),
             rtf=wall/duration, peak_rss_bytes=max(r["peak_rss_bytes"] for r in records),
@@ -142,13 +148,14 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
 def main():
     parser = argparse.ArgumentParser(prog="python -m autocut", description="Auto-Cut")
     sub = parser.add_subparsers(dest="command", required=True)
-    cmd = sub.add_parser("edit", help="Edit one WAV or synchronized microphone recordings.")
+    cmd = sub.add_parser("edit", help="Edit one recording or synchronized microphone recordings.")
     cmd.add_argument("source", type=Path, nargs="+")
     cmd.add_argument("--out", required=True, type=Path)
     cmd.add_argument("--audit", type=Path, help="Directory for private audit files and transcripts.")
     cmd.add_argument("--density", choices=DENSITY, default="normal", help="Cut density (default: normal).")
     cmd.add_argument("--stems", action="store_true", help="Save a separate edited WAV for each microphone.")
     cmd.add_argument("--no-protect", action="store_true", help="Disable post-hoc speech protection.")
+    cmd.add_argument("--trim-ends", action="store_true", help="Shorten silence at the start and end.")
     app = sub.add_parser("app", help="Open the local editor in your browser.")
     for p in (cmd, app):
         p.add_argument("--asr-model", type=Path, help="Optional directory for the pinned MLX model.")
@@ -159,7 +166,8 @@ def main():
         return
     try:
         edit(args.source, args.out, args.audit, density=args.density,
-             asr_model=args.asr_model, stems=args.stems, speech_protection=not args.no_protect)
+             asr_model=args.asr_model, stems=args.stems, speech_protection=not args.no_protect,
+             trim_ends=args.trim_ends)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
 

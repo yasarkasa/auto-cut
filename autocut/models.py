@@ -3,11 +3,22 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
+import sys
 from filelock import FileLock
 
+from . import control
+
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "data/raw/models"
+# The Mac app keeps its data outside the signed bundle.
+DATA = os.environ.get("AUTOCUT_DATA")
+CACHE = Path(DATA) / "models" if DATA else ROOT / "data/raw/models"
+NUMBA = Path(DATA) / "numba" if DATA else Path(sys.prefix) / "numba"
 MODELS = json.loads((ROOT / "configs/product_models.json").read_text())
+
+
+class DownloadError(RuntimeError):
+    """The message is written for the user."""
 
 
 def sha(path):
@@ -29,6 +40,8 @@ def download(folder, model, name, spec):
     size = part.stat().st_size if part.exists() else 0
     if size >= spec["bytes"]:
         size = 0
+    if shutil.disk_usage(folder).free < spec["bytes"] - size + 500_000_000:
+        raise DownloadError(f"Not enough disk space for the models. Free at least {(spec['bytes'] - size) / 1e9 + .5:.1f} GB and try again.")
     headers = {"Accept-Encoding": "identity"}
     if size:
         headers["Range"] = f"bytes={size}-"
@@ -41,9 +54,13 @@ def download(folder, model, name, spec):
                 raise ValueError("The model download range does not match the request.")
             with part.open("ab" if append else "wb") as f:
                 for block in response.iter_content(1024 * 1024):
+                    control.check()
                     f.write(block)
+                    control.note = f"Downloading models · {f.tell() / 1e9:.1f} of {spec['bytes'] / 1e9:.1f} GB"
     except requests.RequestException as exc:
-        raise RuntimeError(f"{name} could not be downloaded. Check your internet connection and try again.") from exc
+        raise DownloadError("The models could not be downloaded. Check your internet connection and try again. The download will continue where it stopped.") from exc
+    finally:
+        control.note = None
     if not valid(part, spec):
         part.unlink(missing_ok=True)
         raise ValueError(f"Model verification failed: {name}")

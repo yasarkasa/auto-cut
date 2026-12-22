@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys,json
 import numpy as np
+from autocut.models import CACHE
 from autocut.recut import ROOT,save
 sys.path.insert(0,str(ROOT/"scripts"))
 from build_units import voiced_gaps,TICKS
@@ -25,7 +26,7 @@ def units(work):
 def features(stage,work):
     import features as f
     f.FEAT=work
-    f.MODELS=ROOT/"data/raw/models"
+    f.MODELS=CACHE
     signal=np.memmap(work/"mono.f32",dtype="<f4",mode="r")
     if len(signal)<1600:signal=np.pad(signal,(0,1600-len(signal)))
     f.audio=lambda key:signal

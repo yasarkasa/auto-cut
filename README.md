@@ -103,7 +103,7 @@ The [noise warning](results/deploy/noise_estimate.csv) compares the loudest and 
 ### Product checks
 
 ```sh
-PCT_AUDIO_TESTS=1 .venv/bin/python -B -m unittest autocut.test_edit autocut.test_product
+PCT_AUDIO_TESTS=1 .venv/bin/python -B -m unittest autocut.test_edit autocut.test_product autocut.test_web
 ```
 
 The following post-hoc measurements require private inputs, including original WAVs, historical ASR receipts, the frozen five-vote logs and the original development PCM and unit order. Run from the repository root. The multitrack command expects the output folder from editing the two synchronized MECRA 4 originals with normal density. The equivalence command expects the old example worker’s `asr.json` and `words.json` plus the archived mixed export.

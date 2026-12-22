@@ -3,7 +3,9 @@ import csv
 import numpy as np
 import soundfile as sf
 
-def plan(units,info,pause):
+END_SILENCE_S=.5
+
+def plan(units,info,pause,trim_ends=False):
     sr=info["rate"]
     total=info["frames"]
     fade=round(sr*.010)
@@ -50,6 +52,16 @@ def plan(units,info,pause):
                     keep=min(length,target+n*fade)
                 for l,r in trim:add(l,r,"pause")
         prev=b;pending=[]
+    if trim_ends and prev is not None:
+        # Leave half a second outside the first and last retained units.
+        edge=round(sr*END_SILENCE_S)
+        first=next(frame(u["src_start_s"]) for u in units if not u["pred"])
+        for a,b in ((0,first-edge),(prev+edge,total)):
+            for r in sorted(edits,key=lambda r:r["start_frame"]):
+                if r["end_frame"]<=a or r["start_frame"]>=b:continue
+                add(a,r["start_frame"],"end_silence")
+                a=r["end_frame"]
+            add(a,b,"end_silence")
     edits.sort(key=lambda r:r["start_frame"])
     kept=[];cursor=0
     for r in edits:

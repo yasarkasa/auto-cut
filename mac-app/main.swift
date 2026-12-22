@@ -1,4 +1,4 @@
-// Auto-Cut as a Mac app: a window around the local editor in the project folder.
+// Auto-Cut as a Mac app: a window around the local editor inside the bundle.
 import Cocoa
 import WebKit
 import UniformTypeIdentifiers
@@ -19,19 +19,22 @@ serve(edit, open_browser=False)
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     var window: NSWindow!
     var web: WKWebView!
-    let process = Process()
-    let input = Pipe()
+    var process = Process()
+    var input = Pipe()
     var origin: URL?
     var printed = ""
     var quitting = false
     var activity: NSObjectProtocol?
     let log = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Auto-Cut.log")
-    // Auto-Cut --self-test DIR edits the bundled sample, saves the results and a picture of the window, and quits.
-    let selfTest: URL? = {
+    // Auto-Cut --self-test DIR [--input FILE] edits FILE or the bundled sample, saves the results and a picture
+    // of the window, and quits.
+    let selfTest = App.argument("--self-test"), testInput = App.argument("--input")
+
+    static func argument(_ name: String) -> URL? {
         let a = CommandLine.arguments
-        guard let i = a.firstIndex(of: "--self-test"), i + 1 < a.count else { return nil }
-        return URL(fileURLWithPath: a[i + 1], isDirectory: true)
-    }()
+        guard let i = a.firstIndex(of: name), i + 1 < a.count else { return nil }
+        return URL(fileURLWithPath: a[i + 1])
+    }
 
     // MARK: Start
 
@@ -39,18 +42,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         menu()
         let settings = WKWebViewConfiguration()
         settings.websiteDataStore = .nonPersistent()
-        // The page was written for the Terminal launcher. Only its wording changes here.
-        settings.userContentController.addUserScript(WKUserScript(source: """
-        const fix = n => { if (n && n.textContent.includes('Terminal')) n.textContent = n.textContent
-          .replace('Keep Terminal open.', 'Keep Auto-Cut open.').replace('Check Terminal for details.', 'See Help > Show Log.'); };
-        fix(document.querySelector('#busy > p'));
-        new MutationObserver(() => fix(document.getElementById('error')))
-          .observe(document.getElementById('error'), {childList: true});
-        """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: settings)
         web.navigationDelegate = self
         web.uiDelegate = self
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 780),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 850),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         window.title = "Auto-Cut"
         window.minSize = NSSize(width: 640, height: 560)
@@ -60,43 +55,28 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         window.setFrameAutosaveName("main")
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        launch()
+    }
+
+    func launch() {
         web.loadHTMLString("<body style='font:15px -apple-system;color:#667;display:grid;place-items:center;height:95vh'>Starting Auto-Cut…", baseURL: nil)
-        guard let project = findProject() else { quitting = true; return NSApp.terminate(nil) }
-        launch(project)
-    }
-
-    func valid(_ folder: URL) -> Bool {
+        origin = nil
+        printed = ""
+        process = Process()
+        input = Pipe()
         let files = FileManager.default
-        return files.isExecutableFile(atPath: folder.appendingPathComponent(".venv/bin/python").path)
-            && files.fileExists(atPath: folder.appendingPathComponent("autocut/web.py").path)
-    }
-
-    func findProject() -> URL? {
-        let saved = UserDefaults.standard.string(forKey: "project")
-        let built = Bundle.main.object(forInfoDictionaryKey: "AutoCutProject") as? String
-        for path in [saved, built].compactMap({ $0 }) where valid(URL(fileURLWithPath: path)) {
-            return URL(fileURLWithPath: path)
-        }
-        while true {
-            let panel = NSOpenPanel()
-            panel.canChooseDirectories = true
-            panel.canChooseFiles = false
-            panel.message = "Choose the Auto-Cut project folder in which setup_app.sh was run."
-            guard panel.runModal() == .OK, let url = panel.url else { return nil }
-            if valid(url) {
-                UserDefaults.standard.set(url.path, forKey: "project")
-                return url
-            }
-            alert("This folder is not a prepared Auto-Cut project.", "Run sh scripts/setup_app.sh in the project folder first.")
-        }
-    }
-
-    func launch(_ project: URL) {
-        FileManager.default.createFile(atPath: log.path, contents: nil)
+        let bundle = Bundle.main.resourceURL!
+        let data = files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Auto-Cut")
+        try? files.createDirectory(at: data, withIntermediateDirectories: true)
+        files.createFile(atPath: log.path, contents: nil)
         let logFile = try? FileHandle(forWritingTo: log)
-        process.executableURL = project.appendingPathComponent(".venv/bin/python")
+        process.executableURL = bundle.appendingPathComponent("python/bin/python3")
         process.arguments = ["-B", "-u", "-c", server]
-        process.currentDirectoryURL = project
+        process.currentDirectoryURL = bundle.appendingPathComponent("editor")
+        // The bundle is signed, so models and caches go to Application Support.
+        process.environment = ProcessInfo.processInfo.environment.merging([
+            "AUTOCUT_DATA": data.path, "PYTHONNOUSERSITE": "1", "PYTHONDONTWRITEBYTECODE": "1",
+        ]) { $1 }
         let output = Pipe()
         process.standardInput = input
         process.standardOutput = output
@@ -108,11 +88,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         }
         process.terminationHandler = { _ in
             DispatchQueue.main.async {
-                if self.quitting { return }
-                self.alert("The editor stopped.", "Open Help > Show Log for details, then start Auto-Cut again.")
+                if !self.quitting { self.offerRestart("The editor stopped.", "An edit in progress is lost. Your original recordings are kept.") }
             }
         }
-        do { try process.run() } catch { alert("The editor could not start.", error.localizedDescription) }
+        do { try process.run() } catch { offerRestart("The editor could not start.", error.localizedDescription) }
     }
 
     func read(_ text: String, _ logFile: FileHandle?) {
@@ -124,7 +103,27 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         web.load(URLRequest(url: url))
     }
 
+    func offerRestart(_ title: String, _ text: String) {
+        if selfTest != nil { return alert(title, text) }
+        origin = nil
+        let box = NSAlert()
+        box.messageText = title
+        box.informativeText = text
+        box.addButton(withTitle: "Restart Editor")
+        box.addButton(withTitle: "Show Log")
+        box.addButton(withTitle: "Quit")
+        switch box.runModal() {
+        case .alertFirstButtonReturn: launch()
+        case .alertSecondButtonReturn: showLog(); offerRestart(title, text)
+        default: NSApp.terminate(nil)
+        }
+    }
+
     // MARK: Page
+
+    func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
+        if let url = origin { view.load(URLRequest(url: url)) }
+    }
 
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -144,9 +143,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
 
     func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        if selfTest != nil { return completionHandler(testInput.map { [$0] }) }
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        panel.allowedContentTypes = [.wav]
+        panel.allowedContentTypes = [.audio, .mpeg4Movie]
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
     }
 
@@ -238,13 +238,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         const $ = id => document.getElementById(id), wait = async (ok, s) => {
           for (let i = 0; i < s * 5; i++) { if (ok()) return; await new Promise(r => setTimeout(r, 200)); }
           throw Error('timeout'); };
-        $('example').click(); await wait(() => !$('edit').disabled, 20);
-        $('edit').click(); await wait(() => !$('ready').hidden || !$('error').hidden, 900);
+        $(own ? 'browse' : 'example').click(); await wait(() => !$('edit').disabled, 20);
+        $('edit').click(); await wait(() => !$('ready').hidden || !$('error').hidden, 5400);
         if (!$('error').hidden) throw Error($('error').textContent);
         await wait(() => $('sound').readyState > 0, 20);
         for (const a of $('downloads').children) { a.click(); await new Promise(r => setTimeout(r, 1500)); }
-        return document.querySelector('.duration').innerText + ' | ' + $('sound').duration + ' | ' + document.querySelector('#busy > p').textContent;
-        """, arguments: [:], in: nil, in: .page) { answer in
+        return document.querySelector('.duration').innerText + ' | ' + $('sound').duration + ' | ' + $('saved').textContent;
+        """, arguments: ["own": testInput != nil], in: nil, in: .page) { answer in
             switch answer {
             case .failure(let error): self.alert("Self-test failed.", "\(error)")
             case .success(let text):

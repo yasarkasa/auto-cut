@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from .blocks import units
+from .models import NUMBA
 from .noise import estimate_input
 from .recut import ROOT, call, recut
 
@@ -22,7 +23,7 @@ def decide(data, scores, thresholds, density):
 
 
 def worker(work, stage):
-    env = dict(os.environ, HF_HUB_OFFLINE="1", NUMBA_CACHE_DIR=str(Path(sys.prefix)/"numba"),
+    env = dict(os.environ, HF_HUB_OFFLINE="1", NUMBA_CACHE_DIR=str(NUMBA),
                PYTHONDONTWRITEBYTECODE="1", OMP_NUM_THREADS="3", VECLIB_MAXIMUM_THREADS="4")
     env["PYTHONPATH"] = str(ROOT)
     module = "blocks"

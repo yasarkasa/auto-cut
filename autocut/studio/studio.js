@@ -1,7 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const files = [], urls = [];
-let peaks = [], duration = 0;
+const formats = /\.(wav|m4a|mp3|aac|mp4|aiff?|caf|flac)$/i;
+let peaks = [], duration = 0, job = null;
 const stages = ['asr', 'features', 'decision', 'merge'];
 const titles = ['Transcribing the recording', 'Analyzing audio and text', 'Choosing cuts', 'Rendering the edit'];
 const time = s => {
@@ -85,11 +86,11 @@ function tracks() {
   $('drop').hidden = $('example').hidden = !!files.length;
   $('stemsLabel').hidden = files.length < 2;
   $('edit').disabled = !files.length;
-  $('tip').textContent = files.length > 1 ? 'Recordings must start together and use the same sample rate.' : 'Your original files are kept.';
+  $('tip').textContent = files.length > 1 ? 'Recordings must start together and use the same sample rate.' : 'WAV, M4A, MP3, AIFF, CAF or FLAC. Your original files are kept.';
 }
 function add(items) {
   if (!items.length) return;
-  if ([...items].some(f => !/\.wav$/i.test(f.name))) return error('Select WAV files only.');
+  if ([...items].some(f => !formats.test(f.name))) return error('Select WAV, M4A, MP3, AIFF, CAF or FLAC files.');
   error(); files.push(...items); tracks();
 }
 $('drop').onclick = $('more').onclick = () => $('files').click();
@@ -98,7 +99,9 @@ document.ondragover = e => { e.preventDefault(); document.body.classList.add('dr
 document.ondragleave = () => document.body.classList.remove('drag');
 document.ondrop = e => {
   e.preventDefault(); document.body.classList.remove('drag');
-  if (!$('editor').hidden) add(e.dataTransfer.files);
+  if (!$('busy').hidden) return error('An edit is in progress. Drop the file again when it is finished.');
+  if (!$('ready').hidden) $('reset').onclick();
+  add(e.dataTransfer.files);
 };
 $('example').onclick = async () => {
   $('example').disabled=true;
@@ -106,7 +109,7 @@ $('example').onclick = async () => {
     const r = await fetch('sample');
     if (!r.ok) throw Error();
     add([new File([await r.blob()],'tipik_ham.wav',{type:'audio/wav'})]);
-  } catch {error('Could not open the sample recording. Choose your own WAV file.');}
+  } catch {error('Could not open the sample recording. Choose your own recording.');}
   finally {$('example').disabled=false;}
 };
 $('reset').onclick = () => {
@@ -123,7 +126,7 @@ async function request(path,body) {
 }
 function result(key,r) {
   $('before').textContent=time(r.seconds); $('after').textContent=time(r.output);
-  $('saved').textContent=r.cuts+(r.cuts === 1 ? ' cut' : ' cuts')+' · '+time(r.seconds-r.output)+' shorter';
+  $('saved').textContent=r.cuts+(r.cuts === 1 ? ' cut' : ' cuts')+' · '+time(r.seconds-r.output)+' shorter'+(r.protected >= .5 ? ' · '+time(r.protected)+' of speech protected' : '');
   $('notice').hidden=!r.warning; $('notice').textContent=r.warning || '';
   peaks=r.peaks; duration=r.output; $('sound').src=key+'/edited.wav';
   $('downloads').replaceChildren();
@@ -144,20 +147,28 @@ $('edit').onclick = async () => {
   const progress=document.querySelector('progress');
   progress.removeAttribute('value');
   $('stage').textContent='Preparing files';
-  const options={density:document.querySelector('[name=density]:checked').value, stems:$('stems').checked, count:files.length};
+  const options={density:document.querySelector('[name=density]:checked').value, stems:$('stems').checked, protect:$('protect').checked, trim:$('trim').checked, count:files.length};
+  job=null; $('cancel').disabled=false;
   try {
-    const {key}=await request('new','');
-    for (let i=0;i<files.length;i++) await request(key+'/input'+i+'.wav',files[i]);
+    const {key}=await request('new',JSON.stringify({need:files.reduce((sum,f)=>sum+f.size*(/wav$/i.test(f.name)?3:15),0)}));
+    for (let i=0;i<files.length;i++) await request(key+'/input'+i+'.'+files[i].name.split('.').pop().toLowerCase(),files[i]);
     await request(key+'/edit',JSON.stringify(options));
+    job=key; if ($('cancel').disabled) await request(key+'/cancel','');
     for(;;) {
       const data=await request(key+'/status');
-      if(data.stage==='done') return result(key,data);
+      if(data.stage==='done') {error(); return result(key,data);}
+      if(data.stage==='cancelled') {error(); return view('editor');}
       if(data.stage==='error') throw Error(data.message);
       const n=stages.indexOf(data.stage);
-      $('stage').textContent=titles[n]+(data.count>1?' · '+data.index+'/'+data.count:'');
+      $('stage').textContent=$('cancel').disabled ? 'Stopping' : data.note || titles[n]+(data.count>1?' · '+data.index+'/'+data.count:'');
       progress.value=n+1+(data.index-1)/data.count;
       document.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('current',i===n));
       await new Promise(resolve=>setTimeout(resolve,700));
     }
   } catch (e) {view('editor'); error(e instanceof TypeError ? 'The local connection was lost. Reopen Auto-Cut.' : e.message);}
+};
+// During the upload there is no job yet. The disabled button then marks the request.
+$('cancel').onclick = async () => {
+  $('cancel').disabled=true; $('stage').textContent='Stopping';
+  if (job) try {await request(job+'/cancel','');} catch {/* The status loop reports a lost connection. */}
 };
