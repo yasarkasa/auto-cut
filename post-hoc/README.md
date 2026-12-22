@@ -6,7 +6,7 @@ Cutback is only a competitor. `cutback+early` is a secondary comparison. The too
 
 Git tag `pre-test-freeze`: `dbd2af59f01cb1e67b6176879f28f6949dce1fa5`
 
-This text is a translation of the page that `report.py` wrote in Turkish. The numbers are unchanged. Three files were added later: `duration_baseline.py`, `deployment_baseline.py` and `robustness_table.py`. The table "Report tables and figures" in the [main README](../README.md#report-tables-and-figures) lists every script.
+This text is a translation of the page that `report.py` wrote in Turkish. The numbers are unchanged. Four files were added later: `duration_baseline.py`, `deployment_baseline.py`, `robustness_table.py` and `listening_example.py`. The table "Report tables and figures" in the [main README](../README.md#report-tables-and-figures) lists every script.
 
 The v1 package that was frozen before the test contained `early`, `audio` and `text`. The settings of the other systems were completed on MECRA 1–3 before the test labels were opened. `late` uses out-of-episode predictions. The C values and thresholds of the ablations are medians over the development folds. The hashes of the freeze and of the test scripts are recorded in `results/test/opened.json`.
 

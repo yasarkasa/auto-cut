@@ -57,6 +57,8 @@ results/deploy/private/
 !/examples/tipik_ham.wav
 !/examples/tipik_eren.wav
 !/examples/tipik_urun.wav
+!/examples/listening_raw.wav
+!/examples/listening_tool.wav
 /evaluation/results/test/listen_list.csv
 /evaluation/results/test/top_words.csv
 /reproduction/

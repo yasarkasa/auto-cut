@@ -3,7 +3,7 @@ import csv, gzip, io, json, re, subprocess, wave
 from pathlib import Path
 from collections import Counter
 
-allowed={f"examples/tipik_{s}.wav" for s in ("ham","eren","urun")}
+allowed={f"examples/tipik_{s}.wav" for s in ("ham","eren","urun")} | {f"examples/listening_{s}.wav" for s in ("raw","tool")}
 blocked={"evaluation/results/test/listen_list.csv","evaluation/results/test/top_words.csv"}
 schema=set("cand_id episode speaker src_start_s src_end_s dur_s kind label ambiguous in_content_cut split".split())
 secret=re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|xox[baprs]-|sk-(?:proj-)?|hf_)[a-zA-Z0-9_-]{24,}|AKIA[A-Z0-9]{16}|https?://[^/\s:@]+:[^/\s@]+@|(?i:(?:api[_-]?key|password|access[_-]?token|client[_-]?secret)\s*[:=]\s*['\"]?[\w/+_-]{10,})")

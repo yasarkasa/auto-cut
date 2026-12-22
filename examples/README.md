@@ -1,4 +1,19 @@
-# One minute of MECRA 4
+# Two passages of MECRA 4
+
+## Listening example: before and after
+
+| File | Duration | Origin |
+|---|---:|---|
+| [listening_raw.wav](listening_raw.wav) | 14.60 s | Mono mix from 00:18:55.82 through 00:19:10.42 |
+| [listening_tool.wav](listening_tool.wav) | 11.04 s | The same passage in the full-episode edit of the current tool, with speech protection |
+
+This is the clip played in the presentation. It was **chosen after listening, because it sounds clean**. It does not represent the average result. [listening_cuts.csv](listening_cuts.csv) lists the removed spans. This command applies them to the raw excerpt, checks the output and counts the scored units ([result](../post-hoc/results/listening_example.csv)). It needs NumPy and SoundFile.
+
+```sh
+python3 -B post-hoc/listening_example.py
+```
+
+## Typical passage: one minute
 
 Listen in this order. The files share a source interval, so the edits finish at different times.
 
@@ -6,11 +21,11 @@ Listen in this order. The files share a source interval, so the edits finish at 
 |---|---:|---|
 | [tipik_ham.wav](tipik_ham.wav) | 60.00 s | Equal-weight mono mix from 01:18:56 through 01:19:56 |
 | [tipik_eren.wav](tipik_eren.wav) | 41.72 s | Corresponding passage of the published edit |
-| [tipik_urun.wav](tipik_urun.wav) | 45.88 s | Corresponding passage of the full-file product render |
+| [tipik_urun.wav](tipik_urun.wav) | 45.88 s | Corresponding passage of the full-file product render, before the speech protection rule |
 
 This is a **post-hoc illustration**. The selected window has 12 errors among 147 scored units, close to the mixed episode’s error rate. The selection used the reference and predictions. See [window statistics](../results/deploy/demo_windows.csv) and [time mappings](../results/deploy/demo.csv).
 
-The speakers permitted inclusion of these three excerpts in the project. No general audio reuse license is granted. The failure clip and full recordings remain private.
+The speakers permitted inclusion of these excerpts in the project. No general audio reuse license is granted. The failure clip and full recordings remain private.
 
 With the [local product dependencies](../README.md#local-editor) installed, run this from the repository root.
 

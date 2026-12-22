@@ -6,7 +6,7 @@ This project turns a mixed WAV or synchronized microphone WAVs into an edited mo
 
 The training examples come from the source intervals that survived in an editor’s Premiere timelines. MECRA 1–3 supply the development folds. MECRA 4 is the held-out episode. The main classifier, **early**, combines XLS-R speech representations, prosody, Turkish BERT and lexical features. Its encoders are fixed. Scaling, PCA and logistic regression are fitted on training episodes.
 
-The main experiment scores separate microphones. The original deployment test uses one mix. The post-test editor also accepts separate microphones and combines five frozen decisions per input. These are different evaluations. You can verify the held-out table without the audio, encoders or Recut Türkçe. Three [authorized excerpts](examples/README.md) illustrate one minute of source material. The [independent review](docs/CODEX-REVIEW.md) documents limitations and post-hoc checks.
+The main experiment scores separate microphones. The original deployment test uses one mix. The post-test editor also accepts separate microphones and combines five frozen decisions per input. These are different evaluations. You can verify the held-out table without the audio, encoders or Recut Türkçe. Five [authorized audio files](examples/README.md) illustrate two short passages of source material. The [independent review](docs/CODEX-REVIEW.md) documents limitations and post-hoc checks.
 
 ## Held-out MECRA 4 results
 
@@ -81,6 +81,7 @@ Every number in the report comes from a saved file. "Public" commands run on thi
 | §6.4 timing shift, §6.6 quiet frames | [alignment.csv](post-hoc/results/review/alignment.csv), [word_energy.csv](post-hoc/results/review/word_energy.csv) | `post-hoc/review_alignment.py` | Private |
 | §6.5 resources | [resources.csv](post-hoc/results/resources.csv), [first_run.json](results/deploy/first_run.json) | `post-hoc/resources.py`, `scripts/measure_first_edit.py` | Measured on the author's Mac |
 | §6.6 error table | [error_breakdown.csv](evaluation/results/test/error_breakdown.csv), [fusion_gain.csv](evaluation/results/test/fusion_gain.csv) | `evaluation/error_breakdown.py` | Private |
+| §6.7 listening example | [listening_example.csv](post-hoc/results/listening_example.csv) | `post-hoc/listening_example.py` | Public, needs NumPy and SoundFile |
 | §6.7 degraded input | [noisy_result.csv](examples/noisy_result.csv) | `examples/add_noise.py`, then the [local editor](#local-editor) | Public, needs a Mac |
 | §6.8 cut density and microphones | [density.csv](results/deploy/density.csv), [multitrack.csv](results/deploy/multitrack.csv) | `scripts/product_settings.py` | Private |
 | §6.8 noise warning | [noise_estimate.csv](results/deploy/noise_estimate.csv) | `scripts/product_noise.py` | Private |
@@ -121,7 +122,7 @@ The [density settings](results/deploy/density.csv) require 4 of 5 votes for `con
 
 Auto-Cut applies a post-hoc speech protection rule chosen on MECRA 1–3. It keeps untranscribed voiced regions longer than 1.04 seconds and protects voiced portions of words marked for cutting when at least half the word is quiet. Protection runs independently on each microphone before combining decisions. `run.json` records the settings and protected seconds per microphone. Use `--no-protect` to reproduce the previous edit behavior.
 
-`examples/tipik_urun.wav` and `results/deploy/` were recorded before the speech protection rule. Use `--no-protect` to reproduce them.
+`examples/tipik_urun.wav` and `results/deploy/` were recorded before the speech protection rule. Use `--no-protect` to reproduce them. `examples/listening_tool.wav` was recorded with the rule on.
 
 Multiple microphones must start together, use the same sample rate and differ by at most 0.5 s. Short tails are zero-padded. Each microphone is transcribed and classified independently. A retained unit or an unassigned active 10 ms frame on any microphone vetoes a cut. The mixed timeline receives one pause pass, then one set of joins for the equal-gain mix and all optional `edited_<track>.wav` files, numbered from 1 in input order. The tool does not align unsynchronized recordings.
 
@@ -216,7 +217,7 @@ The mono product uses the separate post-test estimate from `python scripts/deplo
 
 ## Access, permissions and licensing
 
-The speakers permitted project use and the three excerpts in [examples](examples/README.md). The raw episodes, complete transcripts, Premiere files and failure audio are private. Some tables contain aggregate vocabulary and speaker names. These data are not anonymous. Contact the author for access questions. No permission to reuse the recordings beyond the stated project scope is implied.
+The speakers permitted project use and the excerpts in [examples](examples/README.md). The raw episodes, complete transcripts, Premiere files and failure audio are private. Some tables contain aggregate vocabulary and speaker names. These data are not anonymous. Contact the author for access questions. No permission to reuse the recordings beyond the stated project scope is implied.
 
 The [MIT License](LICENSE) covers the project code. Audio samples and derived data are excluded from the MIT license. Permission for those materials is limited to this project. Any other use requires separate permission.
 
