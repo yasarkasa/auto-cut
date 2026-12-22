@@ -26,7 +26,7 @@ Corrections per 10 minutes equal 600 times the number of false and missed cuts d
 
 The no-cut reference is 179.348225. Text makes very few cuts. The duration rule and lexical-only model make none.
 
-Rates average the per-seed errors over seeds 0–4. Fixed rules have one row. The confidence intervals use 2,000 paired draws of 180-second source windows, with a shorter last window. The separate [deployment report](results/deploy/README.md) includes the post-hoc mono mix and POSER. The surviving MECRA 4 Cutback timeline may already contain manual edits. Cutback and the secondary `cutback+early` comparison are excluded from the primary claim.
+Rates average the per-seed errors over seeds 0–4. Fixed rules have one row. The confidence intervals use 2,000 paired draws of 180-second source windows, with a shorter last window. The separate [deployment report](results/deploy/README.md) includes the post-hoc mono mix and POSER. On the two POSER recordings the tool is not clearly better than cutting nothing (55.5 versus 62.2 and 52.0 versus 60.2 corrections per 10 minutes, both paired intervals include zero). The surviving MECRA 4 Cutback timeline may already contain manual edits. Cutback and the secondary `cutback+early` comparison are excluded from the primary claim.
 
 ## Audio-free reproduction
 
@@ -49,16 +49,45 @@ python3 -B scripts/reproduce.py poser2bonus
 python3 -B post-hoc/review_diagnostics.py
 ```
 
-The figures and the later post-hoc analyses have their own scripts. The first needs Matplotlib and NumPy, the second only the standard library. The third downloads five openly licensed shows and needs the local editor below. The fourth needs the private timelines.
+The figures and the later post-hoc analyses have their own scripts. The first needs Matplotlib and NumPy. The next three need only the standard library. `external_check.py` downloads five openly licensed shows and needs the local editor below. `speech_protection.py` needs the private timelines.
 
 ```sh
 python3 -B docs/report/make_figures.py
 python3 -B post-hoc/duration_baseline.py
+python3 -B post-hoc/deployment_baseline.py
+python3 -B post-hoc/robustness_table.py
 .venv/bin/python -B post-hoc/external_check.py ../auto-cut-external/run-protected
 python3 -B post-hoc/speech_protection.py
 ```
 
 The public inputs support decision-level scoring. Author-only transcript analyses include word classes, token lists, track energy and the editor’s exact source clip boundaries. Public users cannot reconstruct these from the text-free rows. Only the test decision vectors for all 100 shuffles are distributed, along with scores for the first draw. The [audit ledger](post-hoc/results/review/numeric_audit.csv) shows each comparison against draft v0.2. Original source IDs, time stamps and speaker aliases are preserved for scoring.
+
+## Report tables and figures
+
+Every number in the report comes from a saved file. "Public" commands run on this repository alone. "Private" commands also need the recordings, transcripts or Premiere projects, so only their saved output can be checked here. Commands run from the repository root. `reproduce.py` and `review_diagnostics.py` write to `reproduction/`. The other public commands overwrite or check the saved file.
+
+| Report item | Saved file | Command | Inputs |
+|---|---|---|---|
+| §2.1 Cutback on MECRA 2, §6.1 Cutback comparison | [comparison.csv](results/eval/dev/comparison.csv), [impact.csv](results/eval/dev/impact.csv) | `scripts/score_dev.py` | Private |
+| §4.2 pause rule | [pause.json](configs/pause.json) | `scripts/deploy_pause.py` | Private |
+| §6.1 development table | [scores_dev.csv](results/eval/dev/dev123/scores_dev.csv) | `scripts/reproduce.py dev` | Public |
+| §6.2 held-out table, `early` versus `audio` | [test.csv](post-hoc/results/test.csv), [paired.csv](post-hoc/results/paired.csv) | `scripts/reproduce.py test` | Public |
+| §6.2 duration rule | [duration_baseline.csv](post-hoc/results/duration_baseline.csv) | `post-hoc/duration_baseline.py` | Public |
+| §6.2 equal cut counts and window sizes, §6.6 without long units | [review/](post-hoc/results/review) | `post-hoc/review_diagnostics.py` | Public |
+| §6.3 robustness table | [conditions.csv](post-hoc/results/conditions.csv) | `post-hoc/robustness_table.py` | Public |
+| §6.4 tool scores | [summary.csv](results/deploy/summary.csv) | `scripts/reproduce.py mecra4`, `poser0`, `poser2bonus` | Public |
+| §6.4 comparison with cutting nothing | [deployment_baseline.csv](post-hoc/results/deployment_baseline.csv) | `post-hoc/deployment_baseline.py` | Public |
+| §6.4 output length and pauses | [summary.csv](results/deploy/summary.csv), [pauses.csv](results/deploy/pauses.csv) | `scripts/deploy_score.py` | Private |
+| §6.4 timing shift, §6.6 quiet frames | [alignment.csv](post-hoc/results/review/alignment.csv), [word_energy.csv](post-hoc/results/review/word_energy.csv) | `post-hoc/review_alignment.py` | Private |
+| §6.5 resources | [resources.csv](post-hoc/results/resources.csv), [first_run.json](results/deploy/first_run.json) | `post-hoc/resources.py`, `scripts/measure_first_edit.py` | Measured on the author's Mac |
+| §6.6 error table | [error_breakdown.csv](evaluation/results/test/error_breakdown.csv), [fusion_gain.csv](evaluation/results/test/fusion_gain.csv) | `evaluation/error_breakdown.py` | Private |
+| §6.7 degraded input | [noisy_result.csv](examples/noisy_result.csv) | `examples/add_noise.py`, then the [local editor](#local-editor) | Public, needs a Mac |
+| §6.8 cut density and microphones | [density.csv](results/deploy/density.csv), [multitrack.csv](results/deploy/multitrack.csv) | `scripts/product_settings.py` | Private |
+| §6.8 noise warning | [noise_estimate.csv](results/deploy/noise_estimate.csv) | `scripts/product_noise.py` | Private |
+| §6.9 independent recordings | [without](post-hoc/results/external_summary.csv) and [with protection](post-hoc/results/external_summary_protected.csv) | `post-hoc/external_check.py` | Public downloads, needs a Mac |
+| §6.9 speech protection | [speech_protection.csv](post-hoc/results/speech_protection.csv) | `post-hoc/speech_protection.py` | Private |
+| Figures 1–4 | [figures/](docs/report/figures) | `docs/report/make_figures.py` | Public, needs Matplotlib and NumPy |
+| Figure 5 | [app.png](docs/app.png) | Screenshot of `python -m autocut app` | None |
 
 ## Local editor
 
