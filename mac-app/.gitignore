@@ -1,2 +1,4 @@
 Auto-Cut.app
 .build.*
+*.dmg
+*.dmg.sha256

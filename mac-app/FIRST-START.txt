@@ -1,0 +1,16 @@
+Auto-Cut for Mac
+
+You need a Mac with Apple silicon, macOS 14 or later and about 6 GB of free space.
+
+1. Drag Auto-Cut to Applications.
+2. Open it. macOS blocks it, because the app is not notarized by Apple. Click Done.
+3. Open System Settings > Privacy & Security, scroll down and click Open Anyway.
+   Do this only if you got the app from github.com/yasarkasa/auto-cut.
+4. Open Auto-Cut again and confirm.
+
+The first edit downloads 3.3 GB of models. After that, Auto-Cut works offline.
+Your recordings stay on your Mac.
+
+Auto-Cut is trained on one Turkish podcast. Listen to every edit before you publish it.
+
+To remove Auto-Cut, delete the app and ~/Library/Application Support/Auto-Cut.

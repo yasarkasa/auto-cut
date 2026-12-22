@@ -86,6 +86,11 @@ class WebTests(unittest.TestCase):
             self.editor = fail
             self.assertEqual(self.finish(self.begin()), dict(stage="error", message=text, note=None))
 
+    def test_missing_sample(self):
+        self.assertEqual(self.request("GET", "sample")[0], 200)
+        with mock.patch.object(web, "ROOT", Path("missing")):
+            self.assertEqual(self.request("GET", "sample")[0], 404)
+
     def test_full_disk(self):
         with mock.patch.object(web.shutil, "disk_usage", return_value=Usage(1, 1, 0)):
             self.assertEqual(self.request("POST", "new", '{"need": 10}'), (507, {"message": web.FULL}))

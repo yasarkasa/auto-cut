@@ -147,8 +147,9 @@ class Handler(BaseHTTPRequestHandler):
         if route in static:
             name, mime = static[route]
             return self.file(Path(__file__).parent/"studio"/name, mime)
-        if route == "sample":
-            return self.file(ROOT/"examples/tipik_ham.wav","audio/wav")
+        sample = ROOT/"examples/tipik_ham.wav"
+        if route == "sample" and sample.is_file():  # The downloadable app comes without it.
+            return self.file(sample,"audio/wav")
         key, _, name = route.partition("/")
         job = self.session.jobs.get(key)
         if job and name == "status":

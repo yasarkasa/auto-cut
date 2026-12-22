@@ -84,3 +84,4 @@ li.current{color:var(--blue);font-weight:700}
  .prompt{max-width:80%}.prompt p{font-size:14px}.player{padding:10px}
 }
 @media(max-width:400px){.privacy{max-width:87px;font-size:11px}.brand{font-size:17px}h1{font-size:25px}}
+.no-sample #example{display:none}

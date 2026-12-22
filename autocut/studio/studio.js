@@ -103,6 +103,7 @@ document.ondrop = e => {
   if (!$('ready').hidden) $('reset').onclick();
   add(e.dataTransfer.files);
 };
+fetch('sample',{headers:{Range:'bytes=0-0'}}).then(r => document.body.classList.toggle('no-sample',!r.ok)).catch(() => {});
 $('example').onclick = async () => {
   $('example').disabled=true;
   try {
