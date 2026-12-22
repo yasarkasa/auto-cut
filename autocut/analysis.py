@@ -1,4 +1,5 @@
 """Per-microphone frozen feature extraction and voting."""
+import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -10,7 +11,7 @@ from .blocks import units
 from .noise import estimate_input
 from .recut import ROOT, call, recut
 
-DENSITY = {"temkinli": 4, "normal": 3, "cesur": 2}
+DENSITY = {"conservative": 4, "normal": 3, "aggressive": 2}
 
 
 def decide(data, scores, thresholds, density):
@@ -28,7 +29,7 @@ def worker(work, stage):
     if stage == "early":
         module = "infer"
         env["PYTHONPATH"] += os.pathsep + str(Path(sys.prefix)/"train-packages")
-    cmd = [sys.executable, "-B", "-m", "podcast_cut_tr." + module]
+    cmd = [sys.executable, "-B", "-m", "autocut." + module]
     if stage != "early":
         cmd.append(stage)
     return call([*cmd, str(work)], work, stage, env)[0]

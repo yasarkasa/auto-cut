@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from deploy_asr import R,ROOT
 from dev_data import rows,csv_out
-from podcast_cut_tr.recut import save
+from autocut.recut import save
 
 def me_clips(ep):
     cfg=json.loads((ROOT/"configs/episodes.yaml").read_text())[ep]

@@ -8,7 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import __version__
+from . import __version__, protect
 from .analysis import DENSITY, prepare, extract, vote
 from .infer import frozen
 from .models import MODELS, resolve
@@ -20,27 +20,27 @@ from .telemetry import enrich
 
 
 def edit(source, out, audit=None, *, density="normal", asr_model=None,
-         stems=False, progress=lambda stage, i, n: None):
+         stems=False, speech_protection=True, progress=lambda stage, i, n: None):
     started = time.perf_counter()
     sources = [source] if isinstance(source, (str, Path)) else source
     sources = [Path(p).resolve(strict=True) for p in sources]
     info = validate(sources)
     n = len(sources)
     if density not in DENSITY:
-        raise ValueError("Geçersiz kesim yoğunluğu.")
+        raise ValueError("Invalid cut density.")
     spec = frozen()
     settings = ROOT/"configs/pause.json"
     pause = json.loads(settings.read_text())
     threshold = json.loads((ROOT/"configs/noise.json").read_text())["threshold_db"]
     out = Path(out).resolve()
     out.mkdir(exist_ok=True, parents=True)
-    files = ["kurgu.wav", "kesimler.csv", "calisma.json"]
+    files = ["edited.wav", "cuts.csv", "run.json"]
     if stems and n > 1:
-        files.extend(f"kanal_{i}.wav" for i in range(1, n+1))
+        files.extend(f"edited_{i}.wav" for i in range(1, n+1))
     for name in files:
         dest = out/name
         if dest.exists() and any(dest.samefile(p) for p in sources):
-            raise ValueError("Girdi dosyası çıktı olamaz.")
+            raise ValueError("An output file cannot overwrite an input recording.")
 
     with tempfile.TemporaryDirectory(dir=out) as temp:
         tmp = Path(temp)
@@ -75,7 +75,12 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
                                 peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
 
         t = time.perf_counter()
-        combined = tracks[0] if n == 1 else consensus(tracks, dirs, info)
+        protected_tracks, protected_seconds = [], []
+        for data, folder in zip(tracks, dirs, strict=True):
+            protected, seconds = protect.apply(data, folder) if speech_protection else (data, 0.)
+            protected_tracks.append(protected)
+            protected_seconds.append(seconds)
+        combined = protected_tracks[0] if n == 1 else consensus(protected_tracks, dirs, info)
         edits, kept = plan(combined, info, pause)
         measure("pause", t)
         t = time.perf_counter()
@@ -90,7 +95,7 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
                 mix([path], padded, info)
                 _, length = render(padded, tmp/name, kept, info["rate"])
                 if length != frames:
-                    raise ValueError("Kanal süreleri uyuşmuyor.")
+                    raise ValueError("Edited track durations do not match.")
         cuts_csv(tmp/files[1], edits)
         if audit:
             save(work/"timeline.json", timeline)
@@ -104,7 +109,7 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
         versions = {name: importlib.metadata.version(name) for name in
                     ("numpy", "torch", "transformers", "librosa", "scikit-learn", "soundfile", "soxr")}
         versions.update(python=platform.python_version(), system=platform.platform(),
-                        podcast_cut_tr=__version__, recut="Recut Türkçe / large-v3-turbo",
+                        autocut=__version__, recut="Recut Türkçe / large-v3-turbo",
                         frozen=spec["version"], revisions={k: m["revision"] for k,m in MODELS.items()})
         details = [dict(name=p.name, source=r["source"], asr=r["key"], contrast_db=d,
                         units=len(u), cuts=sum(x["pred"] for x in u))
@@ -113,8 +118,9 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
             source=reports[0]["source"] if n == 1 else info, versions=versions, tracks=details,
             asr=reports[0]["key"] if n == 1 else [r["key"] for r in reports],
             model="early", seeds=spec["seeds"], thresholds=spec["models"]["early"]["threshold"],
-            yogunluk=density, minimum_votes=DENSITY[density], warning=notice,
+            density=density, minimum_votes=DENSITY[density], warning=notice,
             noise_threshold_db=threshold, noise_contrast_db=contrasts,
+            speech_protection=protect.receipt(speech_protection, protected_seconds),
             decision=f">={DENSITY[density]} votes using per-seed thresholds",
             score="mean seed probability", frozen_sha256=sha(ROOT/"configs/frozen.json"),
             pause_sha256=sha(settings), pause_target_s=pause["target_s"],
@@ -134,25 +140,26 @@ def edit(source, out, audit=None, *, density="normal", asr_model=None,
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="python -m podcast_cut_tr")
+    parser = argparse.ArgumentParser(prog="python -m autocut", description="Auto-Cut")
     sub = parser.add_subparsers(dest="command", required=True)
-    cmd = sub.add_parser("edit", help="Bir WAV ya da eşzamanlı mikrofon kayıtlarını kurgula")
+    cmd = sub.add_parser("edit", help="Edit one WAV or synchronized microphone recordings.")
     cmd.add_argument("source", type=Path, nargs="+")
     cmd.add_argument("--out", required=True, type=Path)
-    cmd.add_argument("--audit", type=Path, help="Özel denetim ve döküm dizini")
-    cmd.add_argument("--yogunluk", choices=DENSITY, default="normal")
-    cmd.add_argument("--kanallar", action="store_true", help="Her mikrofonu ayrıca kaydet")
-    app = sub.add_parser("app", help="Tarayıcıda yerel kurgu arayüzünü aç")
+    cmd.add_argument("--audit", type=Path, help="Directory for private audit files and transcripts.")
+    cmd.add_argument("--density", choices=DENSITY, default="normal", help="Cut density (default: normal).")
+    cmd.add_argument("--stems", action="store_true", help="Save a separate edited WAV for each microphone.")
+    cmd.add_argument("--no-protect", action="store_true", help="Disable post-hoc speech protection.")
+    app = sub.add_parser("app", help="Open the local editor in your browser.")
     for p in (cmd, app):
-        p.add_argument("--asr-model", type=Path, help="İsteğe bağlı sabit MLX model klasörü")
+        p.add_argument("--asr-model", type=Path, help="Optional directory for the pinned MLX model.")
     args = parser.parse_args()
     if args.command == "app":
         from .web import serve
         serve(edit, args.asr_model)
         return
     try:
-        edit(args.source, args.out, args.audit, density=args.yogunluk,
-             asr_model=args.asr_model, stems=args.kanallar)
+        edit(args.source, args.out, args.audit, density=args.density,
+             asr_model=args.asr_model, stems=args.stems, speech_protection=not args.no_protect)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
 

@@ -7,7 +7,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from podcast_cut_tr.recut import ROOT, MOTOR, recut, sha
+from autocut.recut import ROOT, MOTOR, recut, sha
 
 
 def compare(name, source, reference, fresh, model, existing):

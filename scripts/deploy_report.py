@@ -1,8 +1,8 @@
 """Write deployment tables and the Turkish report from the measured artifacts."""
 from deploy_score import *
-from podcast_cut_tr.telemetry import enrich
+from autocut.telemetry import enrich
 import hashlib
-from podcast_cut_tr.infer import frozen
+from autocut.infer import frozen
 
 def num(x,d=2):return f"{float(x):.{d}f}".replace(".",",")
 def clock(x):

@@ -2,7 +2,7 @@
 import json,sys
 from pathlib import Path
 import numpy as np
-from podcast_cut_tr.recut import ROOT,sha
+from autocut.recut import ROOT,sha
 
 def frozen():
     cfg=ROOT/"configs/frozen.json"

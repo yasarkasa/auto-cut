@@ -8,7 +8,7 @@ from deploy_pause import projected,pauses,stats,me_clips
 from dev_data import rows,dump,csv_out
 from build_units import Cuts,TICKS,outcome
 from build_candidates import complement
-from podcast_cut_tr.recut import sha,save
+from autocut.recut import sha,save
 
 def read(p):
     with p.open() as f:return list(csv.DictReader(f))

@@ -2,7 +2,7 @@
 import numpy as np
 import soundfile as sf
 
-WARNING = "Kayıt gürültülü, kesimler azalabilir."
+WARNING = "This recording looks noisy. Fewer cuts may be made."
 
 
 def contrasts(wave, rate=16000):

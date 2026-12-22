@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const files = [], urls = [];
 let peaks = [], duration = 0;
 const stages = ['asr', 'features', 'decision', 'merge'];
-const titles = ['Kayıt yazıya dökülüyor', 'Ses ve metin inceleniyor', 'Kesimler belirleniyor', 'Kayıt birleştiriliyor'];
+const titles = ['Transcribing the recording', 'Analyzing audio and text', 'Choosing cuts', 'Rendering the edit'];
 const time = s => {
   const n = Math.round(s);
   return [Math.floor(n / 3600) || null, Math.floor(n / 60) % 60, n % 60]
@@ -13,7 +13,7 @@ function view(name) {
   for (const id of ['editor', 'busy', 'ready']) $(id).hidden = id !== name;
   $('reset').hidden = name !== 'ready';
   $('example').hidden = name !== 'editor' || files.length > 0;
-  $('title').textContent = {editor:'Yeni kurgu', busy:'Kurgu sürüyor', ready:'Kurgu hazır'}[name];
+  $('title').textContent = {editor:'New edit', busy:'Editing', ready:'Edit ready'}[name];
 }
 function draw(canvas, output) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -77,7 +77,7 @@ function tracks() {
     urls.push(sound.src);
     const del = document.createElement('button');
     del.textContent = '×';
-    del.setAttribute('aria-label', file.name+' kaydını kaldır');
+    del.setAttribute('aria-label', 'Remove '+file.name);
     del.onclick = () => {files.splice(i,1); tracks(); error();};
     row.append(title,sound,del); $('list').append(row);
   });
@@ -85,11 +85,11 @@ function tracks() {
   $('drop').hidden = $('example').hidden = !!files.length;
   $('stemsLabel').hidden = files.length < 2;
   $('edit').disabled = !files.length;
-  $('tip').textContent = files.length > 1 ? 'Kayıtlar aynı anda başlamalı ve örnekleme hızları eşleşmeli.' : 'Orijinal dosyaların korunur.';
+  $('tip').textContent = files.length > 1 ? 'Recordings must start together and use the same sample rate.' : 'Your original files are kept.';
 }
 function add(items) {
   if (!items.length) return;
-  if ([...items].some(f => !/\.wav$/i.test(f.name))) return error('Yalnızca WAV dosyaları seç.');
+  if ([...items].some(f => !/\.wav$/i.test(f.name))) return error('Select WAV files only.');
   error(); files.push(...items); tracks();
 }
 $('drop').onclick = $('more').onclick = () => $('files').click();
@@ -106,7 +106,7 @@ $('example').onclick = async () => {
     const r = await fetch('sample');
     if (!r.ok) throw Error();
     add([new File([await r.blob()],'tipik_ham.wav',{type:'audio/wav'})]);
-  } catch {error('Örnek kayıt açılamadı. Kendi WAV dosyanı seç.');}
+  } catch {error('Could not open the sample recording. Choose your own WAV file.');}
   finally {$('example').disabled=false;}
 };
 $('reset').onclick = () => {
@@ -115,24 +115,24 @@ $('reset').onclick = () => {
   tracks(); view('editor'); error();
 };
 async function request(path,body) {
-  const options = body === undefined ? {} : {method:'POST',headers:{'X-Kurgu':'1'},body};
+  const options = body === undefined ? {} : {method:'POST',headers:{'X-Auto-Cut':'1'},body};
   const r = await fetch(path,options);
   const data = await r.json().catch(()=>({}));
-  if(!r.ok) throw Error(data.message || 'İşlem tamamlanamadı. Dosyayı kontrol et.');
+  if(!r.ok) throw Error(data.message || 'The request failed. Check the file and try again.');
   return data;
 }
 function result(key,r) {
   $('before').textContent=time(r.seconds); $('after').textContent=time(r.output);
-  $('saved').textContent=r.cuts+' kesim · '+time(r.seconds-r.output)+' kısaldı';
+  $('saved').textContent=r.cuts+(r.cuts === 1 ? ' cut' : ' cuts')+' · '+time(r.seconds-r.output)+' shorter';
   $('notice').hidden=!r.warning; $('notice').textContent=r.warning || '';
-  peaks=r.peaks; duration=r.output; $('sound').src=key+'/kurgu.wav';
+  peaks=r.peaks; duration=r.output; $('sound').src=key+'/edited.wav';
   $('downloads').replaceChildren();
   for(const name of r.files) {
     const link=document.createElement('a');
     link.href=key+'/'+name; link.download=name;
-    const main=name==='kurgu.wav';
+    const main=name==='edited.wav';
     if(main) link.className='primary';
-    const label=({'kurgu.wav':'Kurgu WAV indir','kesimler.csv':'Kesim listesi','calisma.json':'İşlem kaydı'})[name] || name;
+    const label=({'edited.wav':'Download edited WAV','cuts.csv':'Cut list','run.json':'Run log'})[name] || name;
     link.innerHTML='<svg><use href="#down"/></svg>';
     link.append(document.createTextNode(label)); $('downloads').append(link);
   }
@@ -143,7 +143,7 @@ $('edit').onclick = async () => {
   document.querySelectorAll('.track audio').forEach(a => a.pause());
   const progress=document.querySelector('progress');
   progress.removeAttribute('value');
-  $('stage').textContent='Dosyalar hazırlanıyor';
+  $('stage').textContent='Preparing files';
   const options={density:document.querySelector('[name=density]:checked').value, stems:$('stems').checked, count:files.length};
   try {
     const {key}=await request('new','');
@@ -159,5 +159,5 @@ $('edit').onclick = async () => {
       document.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('current',i===n));
       await new Promise(resolve=>setTimeout(resolve,700));
     }
-  } catch (e) {view('editor'); error(e instanceof TypeError ? 'Yerel bağlantı kesildi. Uygulamayı yeniden aç.' : e.message);}
+  } catch (e) {view('editor'); error(e instanceof TypeError ? 'The local connection was lost. Reopen Auto-Cut.' : e.message);}
 };

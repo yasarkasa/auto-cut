@@ -13,7 +13,9 @@ import soxr
 
 from .models import ROOT, resolve, sha
 
-MOTOR = ROOT / "podcast_cut_tr/asr/transkript.py"
+MOTOR = Path(__file__).with_name("asr") / "transkript.py"
+# The adapter rename and translation preserve the transcription pipeline.
+PRE_RENAME_ADAPTER_SHA256 = "b4290b85229b5b9886654ee402e108307b34f230cccddf41a1b17663757f4284"
 
 def save(path,obj):
     tmp=path.with_suffix(".tmp")
@@ -23,12 +25,12 @@ def save(path,obj):
 def decode(source,pcm):
     with sf.SoundFile(source) as audio, pcm.open("wb") as stream:
         if not audio.frames or audio.format not in ("WAV","WAVEX","RF64"):
-            raise ValueError("Boş veya geçersiz WAV")
+            raise ValueError("Empty or invalid WAV file.")
         sr=audio.samplerate
         filt=soxr.ResampleStream(sr,16000,1,dtype="float32",quality="HQ") if sr!=16000 else None
         for block in audio.blocks(blocksize=sr*20,dtype="float32",always_2d=True):
             mono=block.mean(1)
-            if not np.isfinite(mono).all():raise ValueError("Geçersiz ses örneği")
+            if not np.isfinite(mono).all():raise ValueError("Invalid audio sample.")
             if filt:mono=filt.resample_chunk(mono,last=audio.tell()==audio.frames)
             mono.tofile(stream)
         return dict(rate=sr,channels=audio.channels,frames=audio.frames,seconds=audio.frames/sr,subtype=audio.subtype)
@@ -59,9 +61,10 @@ def recut(source, work, model=None):
                dependencies_sha256=sha(ROOT / "requirements-asr.txt"))
     if meta.exists():
         prior = json.loads(meta.read_text())
-        if (prior["key"] != key or sha(transcript) != prior["transcript_sha256"]
+        legacy_key = dict(key, adapter_sha256=PRE_RENAME_ADAPTER_SHA256)
+        if (prior["key"] not in (key, legacy_key) or sha(transcript) != prior["transcript_sha256"]
                 or sha(pcm) != prior["pcm_sha256"]):
-            raise ValueError("Döküm önbelleği girdiyle uyuşmuyor")
+            raise ValueError("The cached transcript does not match the input.")
         return prior
     info = decode(source, pcm)
     records = [dict(stage="decode", elapsed_s=time.perf_counter()-started,
@@ -71,7 +74,7 @@ def recut(source, work, model=None):
     first = work / "first.json"
     # Never reuse a partial run with a missing or unverified receipt.
     first.unlink(missing_ok=True)
-    command = [sys.executable, "-B", "-m", "podcast_cut_tr.asr", pcm, model,
+    command = [sys.executable, "-B", "-m", "autocut.asr", pcm, model,
                work/"base.json", first, transcript]
     row, silent = call(command, work, "recut", env, True)
     records.append(row)
@@ -79,7 +82,7 @@ def recut(source, work, model=None):
         save(transcript, dict(words=[], duration=info["seconds"]))
     data = json.loads(transcript.read_text())
     if abs(data["duration"] - info["seconds"]) > .001:
-        raise ValueError("Döküm süresi uyuşmuyor")
+        raise ValueError("The transcript duration does not match the recording.")
     report = dict(key=key, source=info, records=records, words=len(data["words"]),
                   transcript_sha256=sha(transcript), pcm_sha256=sha(pcm))
     save(meta, report)

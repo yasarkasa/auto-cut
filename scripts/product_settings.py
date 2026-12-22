@@ -16,10 +16,10 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from podcast_cut_tr.analysis import decide, DENSITY
-from podcast_cut_tr.infer import frozen
-from podcast_cut_tr.recut import ROOT
-from podcast_cut_tr.render import plan
+from autocut.analysis import decide, DENSITY
+from autocut.infer import frozen
+from autocut.recut import ROOT
+from autocut.render import plan
 from build_units import Cuts
 from dev_data import rows, csv_out, dump
 
@@ -92,28 +92,34 @@ def density():
                 for a,b in (("cpm","cpm"),("cut_f1","f1"),("output_s","product_s"),("ratio","ratio")):
                     assert math.isclose(row[a],float(ref[b]),abs_tol=1e-10,rel_tol=0), (a,row,ref)
             result.append(row)
-    csv_out(DEPLOY/"density.csv",result)
+    csv_out(PRIVATE/"density.csv",result)
 
 
 def multi(folder):
     ep = "mecra4"
     ref = SUMMARY[ep]
-    info = json.loads((folder/"calisma.json").read_text())
-    assert info["yogunluk"] == "normal" and len(info["tracks"]) == 2
+    run = folder/"run.json"
+    legacy = not run.is_file()
+    info = json.loads(((folder/"calisma.json") if legacy else run).read_text())
+    assert info["yogunluk" if legacy else "density"] == "normal" and len(info["tracks"]) == 2
     rate = info["source"]["rate"]
     for name in info["files"]:
         if name.endswith(".wav"):
             wav = sf.info(folder/name)
             assert wav.frames == info["output_frames"] and wav.samplerate == rate and wav.channels == 1
-    decisions = {k: (list(csv.DictReader((p/"kesimler.csv").open())), rate)
-                 for k,p in [("mono",DEPLOY/ep),("multitrack",folder)]}
+    paths = {"mono": DEPLOY/ep/"kesimler.csv",
+             "multitrack": folder/("kesimler.csv" if legacy else "cuts.csv")}
+    decisions = {}
+    for key, path in paths.items():
+        with path.open() as stream:
+            decisions[key] = list(csv.DictReader(stream)), rate
     metrics = score(ep,decisions)
     assert metrics["mono"]["cpm"] == float(ref["cpm"])
     result = []
     for key, sec in [("mono",float(ref["product_s"])),("multitrack",info["output_seconds"])]:
         result.append(dict(scope="post-hoc",episode=ep,system=key,population="mono deployment units",
                       **metrics[key],output_s=sec,editor_s=float(ref["editor_s"]),ratio=sec/float(ref["editor_s"])))
-    csv_out(DEPLOY/"multitrack.csv",result)
+    csv_out(PRIVATE/"multitrack.csv",result)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json
 import numpy as np
-from podcast_cut_tr.recut import ROOT,save
+from autocut.recut import ROOT,save
 sys.path.insert(0,str(ROOT/"scripts"))
 from build_units import voiced_gaps,TICKS
 from dev_data import dump,rows

@@ -79,7 +79,7 @@ def main():
             assert git.stdout.read(1)==b"\n"
             path=Path(name)
             ext=path.suffix.lower()
-            if name in blocked or (ext in (".wav",".mp3",".flac",".ogg",".m4a",".mp4",".prproj",".f32",".pcm") and name not in allowed):
+            if name in blocked or (ext in (".wav",".mp3",".flac",".ogg",".m4a",".mp4",".mov",".prproj",".f32",".pcm") and name not in allowed):
                 problems.append(("private media/project or text list",name))
             if name in allowed:
                 with wave.open(io.BytesIO(raw)) as audio:
@@ -100,9 +100,9 @@ def main():
                 count["numeric_predictions"]+=1
             if ext not in {".joblib", ".wav"} and has_local_path(path, raw):
                 paths.append(name)
-            if path.name.lower() == "kesimler_full.csv":
+            if path.name.lower() in {"kesimler_full.csv", "cuts_full.csv"}:
                 unsafe_cuts.append(name)
-            if path.name.lower() == "kesimler.csv":
+            if path.name.lower() in {"kesimler.csv", "cuts.csv"}:
                 if valid_cut_log(raw):
                     count["text_free_cut_logs"] += 1
                 else:

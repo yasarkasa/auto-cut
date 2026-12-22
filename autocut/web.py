@@ -43,10 +43,10 @@ class Session:
                                      asr_model=self.model, progress=progress)
                 self.jobs[key] = dict(stage="done", seconds=result["source"]["seconds"],
                                       output=result["output_seconds"], warning=result["warning"],
-                                      peaks=waveform(self.root/key/"kurgu.wav"), files=result["files"], cuts=result["early_cuts"]+result["pause_cuts"])
+                                      peaks=waveform(self.root/key/result["files"][0]), files=result["files"], cuts=result["early_cuts"]+result["pause_cuts"])
             except Exception as exc:
-                print("Kurgu hatası", exc, flush=True)
-                message = str(exc) if isinstance(exc, ValueError) else "Kurgu tamamlanamadı. Terminaldeki ayrıntıları kontrol et."
+                print("Editing failed:", exc, flush=True)
+                message = str(exc) if isinstance(exc, ValueError) else "Editing failed. Check Terminal for details."
                 self.jobs[key] = dict(stage="error", message=message)
             finally:
                 for path in paths:
@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         route = self.route()
         if route is None:
             return
-        if self.headers.get("X-Kurgu") != "1":
+        if self.headers.get("X-Auto-Cut") != "1":
             return self.send_error(403)
         if route == "new":
             key = secrets.token_hex(16)
@@ -176,15 +176,15 @@ class Handler(BaseHTTPRequestHandler):
             if not paths or density not in DENSITY or len(paths) != options["count"]:
                 raise ValueError
         except (TypeError, ValueError, KeyError):
-            return self.respond({"message":"Kayıt veya yoğunluk seçimini kontrol et."}, 400)
+            return self.respond({"message":"Check the selected recordings and cut density."}, 400)
         if not self.session.lock.acquire(blocking=False):
-            return self.respond({"message":"Başka bir kurgu sürüyor. Tamamlanmasını bekle."}, 409)
+            return self.respond({"message":"An edit is already in progress. Wait for it to finish."}, 409)
         self.session.start(key, paths, density, options.get("stems") is True)
         self.respond({"started":True})
 
 
 def serve(editor, model=None, open_browser=True):
-    with tempfile.TemporaryDirectory(prefix="kurgu-") as folder, ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+    with tempfile.TemporaryDirectory(prefix="autocut-") as folder, ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
         server.session = Session(Path(folder), editor, model)
         url = f"http://127.0.0.1:{server.server_port}{server.session.prefix}"
         print(url, flush=True)
@@ -193,4 +193,4 @@ def serve(editor, model=None, open_browser=True):
         try:
             server.serve_forever()
         except KeyboardInterrupt:
-            print("Kurgu sunucusu kapatıldı.")
+            print("Auto-Cut server stopped.")

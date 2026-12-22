@@ -7,22 +7,22 @@ import soundfile as sf
 
 def validate(sources):
     if not sources:
-        raise ValueError("En az bir WAV dosyası seç.")
+        raise ValueError("Select at least one WAV file.")
     tracks = []
     for path in sources:
         try:
             info = sf.info(path)
         except sf.LibsndfileError as exc:
-            raise ValueError("Ses dosyası okunamadı. Geçerli bir WAV seç.") from exc
+            raise ValueError("Could not read the audio file. Select a valid WAV file.") from exc
         if not info.frames or info.format not in ("WAV", "WAVEX", "RF64"):
-            raise ValueError("Boş veya geçersiz WAV dosyası.")
+            raise ValueError("Empty or invalid WAV file.")
         tracks.append(info)
     if len({t.samplerate for t in tracks}) != 1:
-        raise ValueError("Tüm mikrofon kayıtlarının örnekleme hızı aynı olmalı.")
+        raise ValueError("All microphone recordings must have the same sample rate.")
     rate = tracks[0].samplerate
     total = max(t.frames for t in tracks)
     if total - min(t.frames for t in tracks) > rate * .5:
-        raise ValueError("Kayıtların süre farkı 0,5 saniyeyi aşamaz.")
+        raise ValueError("Recording lengths must differ by no more than 0.5 seconds.")
     return dict(rate=rate, frames=total, seconds=total/rate, channels=1)
 
 

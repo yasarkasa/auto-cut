@@ -11,9 +11,9 @@ assert not Path(".venv").exists() and not Path("data/raw").exists()
 started = time.monotonic()
 subprocess.run(["sh","scripts/setup_app.sh"],check=True)
 installed = time.monotonic()
-subprocess.run([".venv/bin/python","-B","-m","podcast_cut_tr","edit","examples/tipik_ham.wav","--out","reproduction/first"],check=True)
+subprocess.run([".venv/bin/python","-B","-m","autocut","edit","examples/tipik_ham.wav","--out","reproduction/first"],check=True)
 done = time.monotonic()
-out = json.loads(Path("reproduction/first/calisma.json").read_text())
+out = json.loads(Path("reproduction/first/run.json").read_text())
 metrics=dict(scope="post-hoc product setting",system=out["versions"]["system"],python=out["versions"]["python"],
              package_setup_s=installed-started,first_edit_including_downloads_s=done-installed,
              setup_to_first_output_s=done-started,venv_bytes=size(".venv"),models_bytes=size("data/raw/models"),

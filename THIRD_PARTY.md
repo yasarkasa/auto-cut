@@ -4,7 +4,7 @@
 
 Sözcük zamanlı ana dökümler, Eren’in önceki çalışması Recut Türkçe’nin
 `Kaynak/motor/transkript.py` dosyası ve uygulama için kurulmuş Python ortamıyla
-üretilebilir. Üründeki [gömülü motor](podcast_cut_tr/asr/SOURCE.md) Recut Türkçe’den alınmıştır. Model ağırlıkları Git’e girmez. Aşağıdaki harici çağrı özgün araştırma hattına aittir.
+üretilebilir. Üründeki [gömülü motor](autocut/asr/SOURCE.md) Recut Türkçe’den alınmıştır. Model ağırlıkları Git’e girmez. Aşağıdaki harici çağrı özgün araştırma hattına aittir.
 `scripts/transcribe.py` motoru ayrı bir süreçte çağırır. Bölüm ve konuşmacı
 adları ile mevcut MECRA ve genel ad kütüphanesi ipucu olarak kullanılır.
 Çok mikrofonlu çalışma akışında sessizlikler geçici olarak atlanır ve zaman

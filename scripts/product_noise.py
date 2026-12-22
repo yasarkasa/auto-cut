@@ -1,4 +1,4 @@
-"""Post-hoc product warning. No cut labels or test audio used for calibration."""
+"""Reproduce the noise warning calibration and check it on two additional inputs."""
 import json
 import sys
 from pathlib import Path
@@ -7,8 +7,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from podcast_cut_tr.noise import contrasts, estimate_input, warning
-from podcast_cut_tr.recut import save
+from autocut.noise import contrasts, estimate_input, warning
 from dev_data import csv_out, rows
 from noise_dev import windows
 from deploy_asr import JOBS
@@ -35,17 +34,15 @@ def main():
         add(ep, "mix", "original", estimate_input(JOBS[ep]))
     clean_min = min(r["contrast_db"] for r in scores if r["condition"] == "original")
     noise_max = max(r["contrast_db"] for r in scores if r["condition"] != "original")
-    threshold = (clean_min + noise_max)/2
+    threshold = json.loads((ROOT/"configs/noise.json").read_text())["threshold_db"]
+    if clean_min <= noise_max or threshold != (clean_min + noise_max)/2:
+        raise ValueError("The archived warning calibration does not match the fixed threshold.")
+    add("tipik_ham", "mix", "original", estimate_input(ROOT/"examples/tipik_ham.wav"))
+    add("mecra4", "mix", "original", estimate_input(JOBS["mecra4"]))
     for row in scores:
         row.update(threshold_db=threshold, warning=bool(warning(row["contrast_db"], threshold)))
         print(row)
-    if clean_min <= noise_max:
-        raise ValueError("No separating threshold")
     csv_out(ROOT/"results/deploy/noise_estimate.csv", scores)
-    save(ROOT/"configs/noise.json", dict(scope="post-hoc product warning", threshold_db=threshold,
-         rule="Warn below the midpoint of minimum original and maximum noisy median contrasts.",
-         proxy="At native rate, median over 1 s blocks of 10 log10(mean strongest / mean weakest decile of 20 ms frame powers).",
-         sources="Original MECRA 1–3 microphones and POSER mixes, exact development 10 dB windows."))
 
 
 if __name__ == "__main__":

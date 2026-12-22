@@ -32,21 +32,21 @@ def download(folder, model, name, spec):
     headers = {"Accept-Encoding": "identity"}
     if size:
         headers["Range"] = f"bytes={size}-"
-    print(f"Model indiriliyor: {model['repo']}/{name}", flush=True)
+    print(f"Downloading model: {model['repo']}/{name}", flush=True)
     try:
         with requests.get(url, headers=headers, stream=True, timeout=(15, 90)) as response:
             response.raise_for_status()
             append = response.status_code == 206
             if append and not response.headers.get("Content-Range", "").startswith(f"bytes {size}-"):
-                raise ValueError("Modelin indirme aralığı uyuşmuyor.")
+                raise ValueError("The model download range does not match the request.")
             with part.open("ab" if append else "wb") as f:
                 for block in response.iter_content(1024 * 1024):
                     f.write(block)
     except requests.RequestException as exc:
-        raise RuntimeError(f"{name} indirilemedi. İnternet bağlantısını kontrol edip yeniden dene.") from exc
+        raise RuntimeError(f"{name} could not be downloaded. Check your internet connection and try again.") from exc
     if not valid(part, spec):
         part.unlink(missing_ok=True)
-        raise ValueError(f"Model doğrulanamadı: {name}")
+        raise ValueError(f"Model verification failed: {name}")
     part.replace(dest)
 
 
@@ -57,13 +57,13 @@ def resolve(key, local=None, cache=CACHE):
         # Optional source is read-only, including when the file is corrupt.
         for name, spec in model["files"].items():
             if not valid(folder / name, spec):
-                raise ValueError(f"Yerel model eksik veya sabit sürümle uyuşmuyor: {name}")
+                raise ValueError(f"The local model is missing or does not match the pinned revision: {name}")
     else:
         folder.mkdir(parents=True, exist_ok=True)
         with FileLock(str(folder / ".download.lock")):
             for name, spec in model["files"].items():
                 if not valid(folder / name, spec):
                     if os.environ.get("HF_HUB_OFFLINE") == "1":
-                        raise ValueError(f"Çevrimdışı kullanım için model eksik: {name}")
+                        raise ValueError(f"The model file required for offline use is missing: {name}")
                     download(folder, model, name, spec)
     return folder

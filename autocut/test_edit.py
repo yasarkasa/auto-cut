@@ -1,4 +1,4 @@
-"""Run with .venv/bin/python -m unittest podcast_cut_tr.test_edit"""
+"""Run with .venv/bin/python -m unittest autocut.test_edit"""
 import json
 import tempfile
 import unittest
@@ -14,8 +14,8 @@ class EditTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base=Path(self.tmp.name)
-        self.source=self.base/"girdi ses.wav"
-        self.out=self.base/"kurgu.wav"
+        self.source=self.base/"input audio.wav"
+        self.out=self.base/"edited.wav"
         self.info={"frames":48000,"rate":16000}
         self.pause=json.loads((ROOT/"configs/pause.json").read_text())
     def unit(self,x,y,cut=False,kind="word"):
