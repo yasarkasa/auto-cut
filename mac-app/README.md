@@ -25,4 +25,4 @@ The frozen classifier and its thresholds are unchanged. Without these options, t
 
 ## Self-test
 
-`Auto-Cut.app/Contents/MacOS/Auto-Cut --self-test DIR [--input FILE]` edits `FILE` or the bundled sample through the window. It writes the results and a picture of the window to the existing folder `DIR`.
+`Auto-Cut.app/Contents/MacOS/Auto-Cut --self-test DIR [--input FILE]` stops and restarts the editor, then edits `FILE` or the bundled sample through the window. It writes the results and a picture of the window to the existing folder `DIR`.

@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 import shutil
 import sys
-from filelock import FileLock
+from contextlib import contextmanager
+from filelock import FileLock, Timeout
 
 from . import control
 
@@ -84,3 +85,22 @@ def resolve(key, local=None, cache=CACHE):
                         raise ValueError(f"The model file required for offline use is missing: {name}")
                     download(folder, model, name, spec)
     return folder
+
+
+@contextmanager
+def one_edit():
+    """Concurrent edits can corrupt an empty Numba cache, which then crashes every later edit."""
+    NUMBA.mkdir(parents=True, exist_ok=True)
+    lock = FileLock(str(NUMBA / ".edit.lock"))
+    while True:
+        control.check()
+        try:
+            lock.acquire(timeout=.5)
+            break
+        except Timeout:
+            control.note = "Waiting for another edit to finish"
+    control.note = None
+    try:
+        yield
+    finally:
+        lock.release()

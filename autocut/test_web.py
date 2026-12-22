@@ -14,7 +14,7 @@ from unittest import mock
 import numpy as np
 import soundfile as sf
 
-from . import control, web
+from . import control, models, web
 from .models import DownloadError
 from .render import plan
 
@@ -103,6 +103,17 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.finish(key)["stage"], "cancelled")
         self.editor = normal
         self.assertEqual(self.finish(self.begin())["stage"], "done")
+
+    def test_edits_wait_for_each_other(self):
+        with TemporaryDirectory() as folder, mock.patch.object(models, "NUMBA", Path(folder)):
+            with models.one_edit():
+                threading.Timer(.7, control.stopping.set).start()
+                with self.assertRaises(control.Cancelled), models.one_edit():
+                    self.fail("Two edits ran at the same time.")
+                self.assertEqual(control.note, "Waiting for another edit to finish")
+            control.reset()
+            with models.one_edit():
+                self.assertIsNone(control.note)
 
     def test_end_silence(self):
         def unit(a, b, cut=0):

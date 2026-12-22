@@ -24,6 +24,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     var origin: URL?
     var printed = ""
     var quitting = false
+    var restarted = false
     var activity: NSObjectProtocol?
     let log = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Auto-Cut.log")
     // Auto-Cut --self-test DIR [--input FILE] edits FILE or the bundled sample, saves the results and a picture
@@ -104,7 +105,11 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     }
 
     func offerRestart(_ title: String, _ text: String) {
-        if selfTest != nil { return alert(title, text) }
+        if selfTest != nil {
+            if restarted { return alert(title, text) }
+            restarted = true
+            return launch()
+        }
         origin = nil
         let box = NSAlert()
         box.messageText = title
@@ -138,7 +143,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     }
 
     func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) {
-        if selfTest != nil && view.url == origin { runSelfTest() }
+        guard selfTest != nil, view.url == origin else { return }
+        // First check that a stopped editor can be started again in the same window.
+        if restarted { runSelfTest() } else { kill(process.processIdentifier, SIGKILL) }
     }
 
     func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
@@ -248,7 +255,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             switch answer {
             case .failure(let error): self.alert("Self-test failed.", "\(error)")
             case .success(let text):
-                print("PASS", text ?? "")
+                print("PASS", text)
                 self.web.takeSnapshot(with: nil) { image, _ in
                     if let data = image?.tiffRepresentation, let png = NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:]) {
                         try? png.write(to: self.selfTest!.appendingPathComponent("window.png"))

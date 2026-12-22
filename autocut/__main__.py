@@ -12,7 +12,7 @@ from . import __version__, protect
 from .analysis import DENSITY, prepare, extract, vote
 from .infer import frozen
 from .inputs import as_wav
-from .models import MODELS, resolve
+from .models import MODELS, one_edit, resolve
 from .multitrack import validate, mix, consensus
 from .noise import warning
 from .recut import ROOT, save, sha
@@ -23,13 +23,14 @@ from .telemetry import enrich
 def edit(source, out, audit=None, **options):
     sources = [source] if isinstance(source, (str, Path)) else source
     with as_wav([Path(p).resolve(strict=True) for p in sources]) as wavs:
-        return edit_wavs(wavs, out, audit, **options)
+        info = validate(wavs)
+        with one_edit():
+            return edit_wavs(wavs, info, out, audit, **options)
 
 
-def edit_wavs(sources, out, audit=None, *, density="normal", asr_model=None, stems=False,
+def edit_wavs(sources, info, out, audit=None, *, density="normal", asr_model=None, stems=False,
               speech_protection=True, trim_ends=False, progress=lambda stage, i, n: None):
     started = time.perf_counter()
-    info = validate(sources)
     n = len(sources)
     if density not in DENSITY:
         raise ValueError("Invalid cut density.")
