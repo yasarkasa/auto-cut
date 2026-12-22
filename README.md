@@ -1,5 +1,7 @@
 # Auto-Cut
 
+YZM5110 Multimodal Learning, practical project by Eren Kahraman. The [report](docs/report/Kahraman_YZM5110_Practical.pdf) explains the design, the evaluation and the limitations.
+
 This project turns a mixed WAV or synchronized microphone WAVs into an edited mono WAV. It uses a Turkish transcript and speech features to estimate which words and untranscribed voiced regions an editor would remove. A separate rule shortens internal pauses. The editor runs locally and requires no Cutback input.
 
 The training examples come from the source intervals that survived in an editor’s Premiere timelines. MECRA 1–3 supply the development folds. MECRA 4 is the held-out episode. The main classifier, **early**, combines XLS-R speech representations, prosody, Turkish BERT and lexical features. Its encoders are fixed. Scaling, PCA and logistic regression are fitted on training episodes.
@@ -10,7 +12,7 @@ The main experiment scores separate microphones. The original deployment test us
 
 Corrections per 10 minutes equal 600 times the number of false and missed cuts divided by the raw duration in seconds. Lower is better. Of 13,940 units, 9,916 were scored. **Early** reduced the correction rate by 3.71 relative to audio alone. The paired 95% interval was [−7.00, −0.625]. It quantifies variation across windows within a single episode.
 
-| System | Draft §6.2 | Recomputed rate | 95% interval |
+| System | Report §6.2 | Recomputed rate | 95% interval |
 |---|---:|---:|---:|
 | **Early fusion** | **86.4** | **86.351296** | **71.5–99.9** |
 | Audio | 90.1 | 90.061949 | 76.9–102.9 |
@@ -47,6 +49,15 @@ python3 -B scripts/reproduce.py poser2bonus
 python3 -B post-hoc/review_diagnostics.py
 ```
 
+The figures and the later post-hoc analyses have their own scripts. The first needs Matplotlib and NumPy, the second only the standard library. The third downloads five openly licensed shows and needs the local editor below. The fourth needs the private timelines.
+
+```sh
+python3 -B docs/report/make_figures.py
+python3 -B post-hoc/duration_baseline.py
+.venv/bin/python -B post-hoc/external_check.py ../auto-cut-external/run-protected
+python3 -B post-hoc/speech_protection.py
+```
+
 The public inputs support decision-level scoring. Author-only transcript analyses include word classes, token lists, track energy and the editor’s exact source clip boundaries. Public users cannot reconstruct these from the text-free rows. Only the test decision vectors for all 100 shuffles are distributed, along with scores for the first draw. The [audit ledger](post-hoc/results/review/numeric_audit.csv) shows each comparison against draft v0.2. Original source IDs, time stamps and speaker aliases are preserved for scoring.
 
 ## Local editor
@@ -80,6 +91,8 @@ The package imports [Recut Türkçe](autocut/asr/SOURCE.md) in a worker using th
 The [density settings](results/deploy/density.csv) require 4 of 5 votes for `conservative`, 3 for `normal` (default) and 2 for `aggressive`. The per-model thresholds are frozen. The editor shortens internal gaps over 300 ms toward 140 ms and uses 10 ms crossfades where possible. It writes `edited.wav` (24-bit mono), `cuts.csv` (times, word, score, reason and votes) and `run.json` (versions, warnings, timing, memory and hashes). Use a separate output directory for each run. The CSV and optional `--audit` directory contain private material.
 
 Auto-Cut applies a post-hoc speech protection rule chosen on MECRA 1–3. It keeps untranscribed voiced regions longer than 1.04 seconds and protects voiced portions of words marked for cutting when at least half the word is quiet. Protection runs independently on each microphone before combining decisions. `run.json` records the settings and protected seconds per microphone. Use `--no-protect` to reproduce the previous edit behavior.
+
+`examples/tipik_urun.wav` and `results/deploy/` were recorded before the speech protection rule. Use `--no-protect` to reproduce them.
 
 Multiple microphones must start together, use the same sample rate and differ by at most 0.5 s. Short tails are zero-padded. Each microphone is transcribed and classified independently. A retained unit or an unassigned active 10 ms frame on any microphone vetoes a cut. The mixed timeline receives one pause pass, then one set of joins for the equal-gain mix and all optional `edited_<track>.wav` files, numbered from 1 in input order. The tool does not align unsynchronized recordings.
 
@@ -180,4 +193,4 @@ The [MIT License](LICENSE) covers the project code. Audio samples and derived da
 
 Earlier runs were recorded under the package name `podcast_cut_tr` and used Turkish output filenames. The published deployment logs in `results/deploy/*/kesimler.csv` omit word and transcript fields. The original checksums in [validation.json](results/deploy/validation.json) refer to the full local exports, preserved privately as `kesimler_full.csv`. To derive the published logs, drop the word column and keep all other fields in their original order. The editor still writes full logs for local use.
 
-Recut Türkçe predates this project. Its [embedded engine](autocut/asr/SOURCE.md) is covered by the project code license. External models and software remain subject to their respective terms. See [third-party notes](THIRD_PARTY.md), [AI use](AI_USAGE.md) and the [draft](docs/report/REPORT-DRAFT.md). Earlier task briefs and implementation notes are preserved as working notes in Turkish. The current standalone product and publication inventory supersede historical packaging notes.
+Recut Türkçe predates this project. Its [embedded engine](autocut/asr/SOURCE.md) is covered by the project code license. External models and software remain subject to their respective terms. See [third-party notes](THIRD_PARTY.md), [AI use](AI_USAGE.md) and the [report](docs/report/Kahraman_YZM5110_Practical.pdf). Earlier task briefs and implementation notes are preserved as working notes in Turkish. The current standalone product and publication inventory supersede historical packaging notes.

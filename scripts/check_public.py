@@ -10,13 +10,30 @@ secret=re.compile(rb"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|(?:gh[pousr]_|gi
 
 # Inspect the index, including decoded prediction JSON. Avoid printing matched text.
 local_path = re.compile(
-    rb"(?<![\w./-])(?:~[a-z0-9_.-]*/|[a-z]:[\\/]|file[:]/+|"
+    # Allow the bare home prefix before a Markdown backtick, but keep named homes.
+    rb"(?<![\w./-])(?:~(?:[a-z0-9_.-]+/|/(?!`))|[a-z]:[\\/]|file[:]/+|"
     rb"/(?:Users|sessions|home|root|Volumes|private|var|tmp|mnt|opt|srv|workspace|"
     rb"Applications|Library|Documents|Downloads|Desktop|content|workspaces|run|media)/)",
     re.IGNORECASE,
 )
 system_path = re.compile(rb"(?<![\w./-])/(?:usr|bin|sbin|etc)/")
 cut_fields = "start_frame end_frame start_s end_s score reason cand_id votes".split()
+
+
+def pdf_text(path, raw):
+    """Extract text directly from the staged PDF without logging its contents."""
+    try:
+        text = subprocess.run(
+            ["pdftotext", "-enc", "UTF-8", "-", "-"],
+            input=raw, capture_output=True, check=True,
+        ).stdout
+    except FileNotFoundError:
+        raise SystemExit(f"Cannot check {path}: pdftotext (Poppler) is required on PATH.") from None
+    except subprocess.CalledProcessError:
+        raise SystemExit(f"Cannot check {path}: pdftotext failed.") from None
+    if not text.strip():
+        raise SystemExit(f"Cannot check {path}: no extractable PDF text.")
+    return text
 
 
 def png_metadata(raw):
@@ -79,6 +96,9 @@ def main():
             assert git.stdout.read(1)==b"\n"
             path=Path(name)
             ext=path.suffix.lower()
+            if ext == ".pdf":
+                raw = pdf_text(path, raw)
+                count["pdf_text"] += 1
             if name in blocked or (ext in (".wav",".mp3",".flac",".ogg",".m4a",".mp4",".mov",".prproj",".f32",".pcm") and name not in allowed):
                 problems.append(("private media/project or text list",name))
             if name in allowed:

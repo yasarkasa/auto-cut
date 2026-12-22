@@ -1,0 +1,6 @@
+show,licence,raw_s,output_s,ratio,contrast_db,warning,units,words,model_cuts,cut_pct,cuts_per_10min,pause_cuts,rtf,lost_near_cut_pct,control_same_words_pct,near_n,lost_far_pct,control_far_pct,far_n
+gerisi_hikaye_4,CC0 1.0,600.0,491.14,0.8186,32.07,False,1257,1221,111,8.83,111.0,50,0.0712,8.56,1.07,187,2.7,1.73,926
+gozlem_odasi,CC0 1.0,600.0,468.53,0.7809,23.46,False,1140,971,69,6.05,69.0,64,0.1163,17.5,7.5,80,3.41,5.06,850
+tuhaf_gecmis,CC BY 4.0,600.0,431.14,0.7186,33.73,False,1139,1067,133,11.68,133.0,83,0.0875,14.29,4.57,175,4.28,4.93,771
+musterek_yerimiz_38,CC BY 4.0,600.0,498.24,0.8304,19.51,False,1202,1122,87,7.24,87.0,25,0.1126,15.57,5.74,122,4.41,4.2,929
+bahane_akbay,CC BY-SA 3.0,600.0,385.33,0.6422,12.42,True,932,832,34,3.65,34.0,0,0.3058,58.62,0.0,58,30.72,0.0,765

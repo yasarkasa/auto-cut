@@ -1,0 +1,22 @@
+scope,rule,quiet_share,wrongly_removed_s,wrongly_kept_s,speech_error_s,output_vs_editor,unit_corrections_per_10min,change_wrongly_removed_s,low_wrongly_removed_s,high_wrongly_removed_s,change_wrongly_kept_s,low_wrongly_kept_s,high_wrongly_kept_s,change_speech_error_s,low_speech_error_s,high_speech_error_s
+dev mecra1-3,current,,18.937,24.871,43.808,1.028,,,,,,,,,,
+dev mecra1-3,protected,0,2.63,39.097,41.727,1.113,,,,,,,,,,
+dev mecra1-3,protected,0.2,3.392,36.391,39.783,1.104,,,,,,,,,,
+dev mecra1-3,protected,0.3,4.6,34.946,39.546,1.097,,,,,,,,,,
+dev mecra1-3,protected,0.4,6.188,32.214,38.402,1.085,,,,,,,,,,
+dev mecra1-3,protected,0.5,8.64,29.594,38.234,1.071,,,,,,,,,,
+dev mecra1-3,protected,0.6,11.273,26.987,38.26,1.056,,,,,,,,,,
+dev mecra1-3,protected,0.7,15.623,25.521,41.144,1.04,,,,,,,,,,
+dev mecra1-3,protected,0.8,18.197,25.042,43.239,1.031,,,,,,,,,,
+dev held out mecra1,current,,20.953,11.746,32.699,0.924,,,,,,,,,,
+dev held out mecra1,protected,0.6,14.536,12.614,27.15,0.945,,,,,,,,,,
+dev held out mecra2,current,,13.948,24.547,38.496,1.062,,,,,,,,,,
+dev held out mecra2,protected,0.5,6.581,28.398,34.979,1.093,,,,,,,,,,
+dev held out mecra3,current,,23.485,40.412,63.897,1.111,,,,,,,,,,
+dev held out mecra3,protected,0.4,4.424,53.849,58.273,1.209,,,,,,,,,,
+post-hoc mecra4,current,,47.377,34.6,81.977,0.975,82.07,,,,,,,,,
+post-hoc mecra4,protected,0.5,23.964,42.452,66.417,1.066,89.41,-23.412,-25.649,-21.051,7.852,6.441,9.219,-15.56,-17.955,-13.145
+post-hoc poser0,current,,36.989,14.847,51.836,0.943,55.55,,,,,,,,,
+post-hoc poser0,protected,0.5,27.964,16.521,44.485,0.969,55.88,-9.026,-13.824,-5.59,1.674,0.646,3.137,-7.351,-12.275,-4.02
+post-hoc poser2bonus,current,,39.858,14.405,54.263,0.943,51.97,,,,,,,,,
+post-hoc poser2bonus,protected,0.5,29.296,15.886,45.182,0.969,49.86,-10.562,-16.377,-6.73,1.481,0.807,2.28,-9.081,-14.936,-5.441
