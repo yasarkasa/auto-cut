@@ -15,7 +15,7 @@ res="$app/Contents/Resources"
 mkdir -p "$app/Contents/MacOS" "$res/editor/results" "$res/editor/examples" "$res/python/$packages"
 
 # The interpreter must be relocatable, as in the python-build-standalone releases. The check below verifies it.
-rsync -a --exclude "$packages" --exclude test --exclude idlelib --exclude tkinter "$base/bin" "$base/lib" "$res/python/"
+rsync -a --exclude "$packages" --exclude test --exclude idlelib --exclude tkinter --exclude pkgconfig "$base/bin" "$base/lib" "$res/python/"
 rsync -a "$venv/$packages/" "$res/python/$packages/"
 rsync -a "$venv/asr-packages" "$venv/train-packages" "$res/python/"
 rsync -a --exclude __pycache__ --exclude 'test_*' "$repo/autocut" "$repo/configs" "$repo/scripts" "$res/editor/"
@@ -28,8 +28,9 @@ from pathlib import Path
 import _ctypes, _ssl, sqlite3, numpy, soundfile, torch
 root = Path(sys.argv[1]).resolve()
 assert Path(sys.prefix).resolve() == root, "The interpreter is not relocatable."
-outside = [m.__name__ for m in sys.modules.values()
-           if getattr(m, "__file__", None) and root not in Path(m.__file__).resolve().parents]
+# Modules without a real file, such as torch.ops, have a relative name there.
+files = {m.__name__: Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+outside = [name for name, file in files.items() if file.is_absolute() and root not in file.resolve().parents]
 assert not outside, outside
 P
 
