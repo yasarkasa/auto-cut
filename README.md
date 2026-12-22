@@ -26,7 +26,7 @@ Corrections per 10 minutes equal 600 times the number of false and missed cuts d
 
 The no-cut reference is 179.348225. Text makes very few cuts. The duration rule and lexical-only model make none.
 
-Rates average the per-seed errors over seeds 0–4. Fixed rules have one row. The confidence intervals use 2,000 paired draws of 180-second source windows, with a shorter last window. The separate [deployment report](results/deploy/README.md) includes the post-hoc mono mix and POSER. On the two POSER recordings the tool is not clearly better than cutting nothing (55.5 versus 62.2 and 52.0 versus 60.2 corrections per 10 minutes, both paired intervals include zero). The surviving MECRA 4 Cutback timeline may already contain manual edits. Cutback and the secondary `cutback+early` comparison are excluded from the primary claim.
+Rates average the per-seed errors over seeds 0–4. Fixed rules have one row. The confidence intervals use 2,000 paired draws of 180-second source windows, with a shorter last window. The separate [deployment report](results/deploy/README.md) includes the post-hoc mono mix and POSER. On the two POSER recordings the tool is not clearly better than cutting nothing (55.5 versus 62.2 and 52.0 versus 60.2 corrections per 10 minutes, both paired intervals include zero). With the speech protection rule, which was added later and is on by default, the MECRA 4 mix needs 89.4 corrections per 10 minutes instead of 82.1, and less kept speech is removed (report §6.9). The surviving MECRA 4 Cutback timeline may already contain manual edits. Cutback and the secondary `cutback+early` comparison are excluded from the primary claim.
 
 ## Audio-free reproduction
 
@@ -49,7 +49,7 @@ python3 -B scripts/reproduce.py poser2bonus
 python3 -B post-hoc/review_diagnostics.py
 ```
 
-The figures and the later post-hoc analyses have their own scripts. The first needs Matplotlib and NumPy. The next three need only the standard library. `external_check.py` downloads five openly licensed shows and needs the local editor below. `speech_protection.py` needs the private timelines.
+The figures and the later post-hoc analyses have their own scripts. Some of them rewrite tracked result files, so use a separate copy of the repository. The first needs Matplotlib and NumPy. The next three need only the standard library. `external_check.py` downloads five openly licensed shows and needs the local editor below. `speech_protection.py` needs the private timelines.
 
 ```sh
 python3 -B docs/report/make_figures.py
@@ -122,7 +122,7 @@ The [density settings](results/deploy/density.csv) require 4 of 5 votes for `con
 
 Auto-Cut applies a post-hoc speech protection rule chosen on MECRA 1–3. It keeps untranscribed voiced regions longer than 1.04 seconds and protects voiced portions of words marked for cutting when at least half the word is quiet. Protection runs independently on each microphone before combining decisions. `run.json` records the settings and protected seconds per microphone. Use `--no-protect` to reproduce the previous edit behavior.
 
-`examples/tipik_urun.wav` and `results/deploy/` were recorded before the speech protection rule. Use `--no-protect` to reproduce them. `examples/listening_tool.wav` was recorded with the rule on.
+`examples/tipik_urun.wav` and `results/deploy/` were recorded before the speech protection rule. Use `--no-protect` for the earlier behaviour. The excerpt `tipik_urun.wav` was cut from the full-episode render, so editing the single minute gives a slightly different result. `examples/listening_tool.wav` was recorded with the rule on.
 
 Multiple microphones must start together, use the same sample rate and differ by at most 0.5 s. Short tails are zero-padded. Each microphone is transcribed and classified independently. A retained unit or an unassigned active 10 ms frame on any microphone vetoes a cut. The mixed timeline receives one pause pass, then one set of joins for the equal-gain mix and all optional `edited_<track>.wav` files, numbered from 1 in input order. The tool does not align unsynchronized recordings.
 

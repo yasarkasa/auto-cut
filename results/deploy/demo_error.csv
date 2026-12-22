@@ -1,2 +1,2 @@
-cand_id,mixture,speaker,start,end,overlap_s,eren,semih,editor,prediction,votes,Eren,Semih
-mecra4_mix_00007563,kadın,Eren,3404.12,3404.64,0.25,kadın,Evet.,0,1,5,-28.575731209696173,-31.629202982804546
+cand_id,speaker,start,end,overlap_s,editor,prediction,votes,Eren,Semih
+mecra4_mix_00007563,Eren,3404.12,3404.64,0.25,0,1,5,-28.575731209696173,-31.629202982804546

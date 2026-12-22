@@ -127,6 +127,11 @@ def main():
                     count["text_free_cut_logs"] += 1
                 else:
                     unsafe_cuts.append(name)
+            if ext == ".csv" and name != "results/data/word_cut_rates.csv":
+                # Time-linked transcript words may not be published.
+                fields = set(next(csv.reader(io.StringIO(raw.decode("utf-8-sig"))), []))
+                if fields & {"mixture", "eren", "semih", "word", "other_words", "text"}:
+                    problems.append(("transcript words", name))
             if ext==".jsonl":
                 count["unit_tables"]+=1
                 for line in raw.splitlines():
