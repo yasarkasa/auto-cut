@@ -41,7 +41,7 @@ On a held-out episode, frozen and committed before testing, the fused model leav
 |--------------------|------------------------------------|--------------------------------------------|
 | Cutback (Premiere plug-in) [1] | Removes silence, filler words and retakes. The user selects the spoken language; the author used it on the Turkish recordings of this project. | Runs inside Premiere, so the user still needs an editor. On the one episode where its original output survives (MECRA 2), Cutback had removed 316 of the 820 units the editor cut and left the other 504 to the editor [[results/eval/dev/mecra2/scores_dev.csv: cutback 316 + 504]]. |
 | Cleanvoice [2] | API returns edited audio. Lists Turkish for filler removal. | Fixed cleaning categories. The cited pages describe no learning of an individual editor's tempo and give no accuracy figure for Turkish. |
-| Audo [3] | Retake rule (≥ 60% ordered word match within 30 s, keep the last take). Repeated-sentence matching listed for Turkish. | Rule-based. Has no Turkish filler list. Removed cuts are reviewed in a text editor. |
+| Audo [3] | Retake rule (≥ 60% ordered word match within 30 s, keep the last take). Repeated-sentence matching listed for Turkish. | Rule-based. The cited pages do not say whether Turkish has a filler list. Removed cuts are reviewed in a text editor. |
 | Descript "Edit for Clarity" [4] | One-click removal of fillers and rambling. | Language support not stated on the feature page. Text-driven editing UI. |
 | Pixel+ Auto-Cut [5] | Turkish auto-cut for video, ≤ 15 min, MP4. | Video only, length limit. |
 | DiloCut [6] | LLM reads a Turkish transcript and keeps or drops segments. Shows the model the user's recent corrections. Outputs an NLE timeline. | Text-only decisions; the author states it does not hear tone. Adapts through prompts, not by training on past timelines. Not aimed at long multi-speaker podcasts, and no finished audio. |
@@ -168,6 +168,8 @@ The package `autocut/` holds the deployed tool, Auto-Cut. `asr/` contains the Re
 | `rule_filler` | 236.1 |
 
 Source: [[results/eval/dev/dev123/scores_dev.csv]]. On MECRA 2, the only episode with a reliable Cutback output, Cutback leaves 96.4 corrections per 10 minutes. `cutback+early` leaves 77.1, and the paired CI is below zero for all 5 seeds. On MECRA 1 there is no gain (70.8 versus 71.5) [[results/eval/dev/impact.csv]].
+
+The advantage of `early` over `audio` is not uniform across the development episodes. On MECRA 2 the two are level (95.8 versus 95.6, `results/eval/dev/comparison.csv`).
 
 ### 6.2 Held-out test (MECRA 4, run once)
 
@@ -346,7 +348,7 @@ Source: [[post-hoc/results/speech_protection.csv]]. Speech error adds voiced aud
 - **No listening test with independent listeners** was run.
 - **The product settings of §6.8 were evaluated on the same recordings** used for the deployment test, after the test; they show the direction of each setting, not a tuned improvement.
 
-**Conclusion.** Learning from an editor's existing project files is a practical source of supervision. A small fused model over frozen encoders reduces corrections on an unseen episode from 179.3 to 86.4 per 10 minutes (52%), or from 150.9 to 86.1 (43%) once units of 1 s or longer are excluded, and the tool runs locally at under a fifth of real time on full recordings. On a second show, where the editor cuts far less, we could not show a benefit over leaving the recording as it is. Fusion with the transcript helps over audio alone, slightly but consistently, also at an equal number of cuts; we find no evidence that it works through the identity of individual words. We report this as the main multimodal finding rather than overstate it. The unit score also hid deleted speech, which only the independent recordings and a comparison in time revealed. A next version should learn from cut boundaries, not only from whole words, and adapt to how much a show is cut.
+**Conclusion.** Learning from an editor's existing project files is a practical source of supervision. A small fused model over frozen encoders reduces corrections on an unseen episode from 179.3 to 86.4 per 10 minutes (52%), or from 150.9 to 86.1 (43%) once units of 1 s or longer are excluded, and the tool runs locally at under a fifth of real time on full recordings. On a second show, where the editor cuts far less, we could not show a benefit over leaving the recording as it is. On the held-out episode, fusion with the transcript helps slightly over audio alone, also at an equal number of cuts. The gain is not uniform: on development episode MECRA 2 the two are level (§6.1). We find no evidence that it works through the identity of individual words. We report this as the main multimodal finding rather than overstate it. The unit score also hid deleted speech, which only the independent recordings and a comparison in time revealed. A next version should learn from cut boundaries, not only from whole words, and adapt to how much a show is cut.
 
 ---
 
@@ -362,11 +364,11 @@ Source: [[post-hoc/results/speech_protection.csv]]. Speech error adds voiced aud
 
 ## 9. AI use
 
-Disclosed as required: OpenAI Codex wrote and ran the pipeline code under the author's instructions. Claude (Anthropic) wrote the independent evaluation code (`evaluation/`), reviewed the design and results, and drafted this report. Codex also reviewed an early draft of this report (`docs/CODEX-REVIEW.md`) and the submitted version 1.2; version 1.3 corrects the errors it found. The project idea, the data, the product decisions and the final text are the author's. Dates and tasks are listed in `AI_USAGE.md`.
+Disclosed as required: OpenAI Codex wrote and ran the pipeline code under the author's instructions. Claude (Anthropic) wrote the independent evaluation code (`evaluation/`), reviewed the design and results, and drafted this report. Codex also reviewed an early draft of this report (`docs/CODEX-REVIEW.md`) and the submitted version 1.2; version 1.3 corrects the errors it found. Claude checked version 1.3 again, and version 1.4 corrects two statements. The project idea, the data, the product decisions and the final text are the author's. Dates and tasks are listed in `AI_USAGE.md`.
 
 ## References
 
-Web pages accessed 17–22 December 2026. Claude checked entries 1–15 against their sources on 21 December 2026 and entries 1, 8, 11 and 12 again on 22 December. Codex checked entries 1–15 on 22 December. Entries 6, 16 and 17 were read on 22 December.
+Web pages accessed 17–23 December 2026. Claude checked entries 1–15 against their sources on 21 December 2026 and entries 1, 8, 11 and 12 again on 22 December. Codex checked entries 1–15 on 22 December. Entries 6, 16 and 17 were read on 22 December. Claude read the pages of entry 3 again on 23 December.
 
 1. Cutback Help Center, Clean up your video with Trim, help.cutback.video/en/articles/11659231-clean-up-your-video-with-trim
 2. Cleanvoice API docs, docs.cleanvoice.ai/docs/v2/rest/configuration and /languages
