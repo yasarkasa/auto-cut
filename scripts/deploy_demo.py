@@ -1,7 +1,6 @@
 """Two post-hoc listening examples cut directly from the complete mono test artifacts."""
 from deploy_score import R,ROOT,JOBS,read,me_clips,rows,csv_out,sha,json,sf,np
 from pathlib import Path
-import html
 EP="mecra4"
 D=R/"demo"
 W=R/"private"/EP
@@ -113,8 +112,8 @@ def main():
         details.append(dict(example=name,n=int(mask.sum()),errors=int(err[mask].sum()),error_rate=err[mask].mean(),
                             episode_rate=target,source_start=start,source_end=end))
     item=labels[i]
-    incident=dict(cand_id=item["cand_id"],mixture=item["text"],speaker=item["speaker"],
-            start=a[i],end=b[i],overlap_s=round(overlap,4),eren=ew,semih=sw,editor=item["label"],
+    incident=dict(cand_id=item["cand_id"],speaker=item["speaker"],
+            start=a[i],end=b[i],overlap_s=round(overlap,4),editor=item["label"],
             prediction=decisions[i]["pred"],votes=decisions[i]["votes"],**item["mic_dbfs"])
     csv_out(R/"demo.csv",records)
     csv_out(R/"demo_windows.csv",details)
@@ -137,7 +136,7 @@ audio{width:100%;height:42px}button{border:0;border-radius:7px;color:white;backg
         normal=d["example"]=="tipik"
         title="Tipik pasaj" if normal else "Eşzamanlı konuşma · Yanlış kesim"
         desc=(f'Puanlanan {d["n"]} birimin {d["errors"]} tanesinde hata var. Birim başına hata oranı bölüm ortalamasına yakın.' if normal else
-              f'Eren “{html.escape(incident["eren"])}”, Semih “{html.escape(incident["semih"])}” derken ürün aynı aralığı kesiyor. Düğmeler ilgili anın dört saniye öncesinden başlatır.')
+              'İki konuşmacı aynı anda konuşurken ürün aynı aralığı kesiyor. Düğmeler ilgili anın dört saniye öncesinden başlatır.')
         head+=f'<section><h2>{title}</h2><p>{desc}</p>'
         for r in records:
             if r["example"]!=d["example"]:continue

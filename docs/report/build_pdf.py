@@ -16,6 +16,7 @@ def srcfix(m):
     return "Source: " + re.sub(r"\[\[([^\]:]*)(:[^\]]*)?\]\]", lambda t: "`" + t.group(1).strip() + "`", m.group(1))
 s = re.sub(r"Source: ((?:[^\n](?!\n))*?\[\[.*?)(?=\. |\.\n|$)", srcfix, s, flags=re.M)
 s = re.sub(r"\s*\[\[[^\]]*\]\](,\s*\[\[[^\]]*\]\])*", "", s)
+s = s.replace("](../app.png)", "](app.png)")  # The screenshot is copied beside the page.
 assert "[[" not in s and "TODO" not in s, "unresolved tag or TODO"
 md = os.path.join(out, "report.md"); open(md, "w", encoding="utf-8").write(s)
 here = os.path.dirname(os.path.abspath(__file__))

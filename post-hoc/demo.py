@@ -105,8 +105,8 @@ for label,start,focus in [("tipik",typ,7103),("es_zamanli",3970,6666)]:
     # Use the middle of the overlapped word as a common listening marker.
     point=tick((a[focus]+b[focus])/2)
     note.append(dict(passage=label,source_start=start,source_end=start+180,seed=0,target_error_rate=target,
-        **metrics(start),cand_id=units[focus]["cand_id"],speaker=s[focus],word=units[focus]["text"],
-        start_s=a[focus],end_s=b[focus],other_words=" ".join(units[j]["text"] for j in others(focus)),
+        **metrics(start),cand_id=units[focus]["cand_id"],speaker=s[focus],
+        start_s=a[focus],end_s=b[focus],
         cutback=cb[focus],practical=p[focus],editor=y[focus]))
     versions=[("cutback",rough,False),("cutback_early",rough,True),("eren",final,False)]
     data=[]

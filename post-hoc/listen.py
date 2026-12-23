@@ -27,10 +27,10 @@ for item in notes:
     label=item["passage"]
     if label=="tipik":
         heading="Tipik pasaj · Doğru ek kesim"
-        desc=f'Eren’in “{item["word"]}” sözcüğünü Cutback koruyor. Model ve editör kesiyor. Pasajda düzeltme sayısı {item["cb_errors"]} iken ek kesimlerle {item["practical_errors"]} oluyor.'
+        desc=f'Eren’in işaretli sözcüğünü Cutback koruyor. Model ve editör kesiyor. Pasajda düzeltme sayısı {item["cb_errors"]} iken ek kesimlerle {item["practical_errors"]} oluyor.'
     else:
         heading="Eşzamanlı konuşma · Yanlış kesim"
-        desc=f'Semih “{item["other_words"]}” derken Eren “{item["word"].strip(".")}” diyor. Model bu yanıtı kesiyor. Cutback ve editör koruyor. Hata bu sözcükte.'
+        desc='Semih konuşurken Eren kısa bir yanıt veriyor. Model bu yanıtı kesiyor. Cutback ve editör koruyor. Hata bu sözcükte.'
     html+=f'<section><h2>{heading}</h2><small>Ham kayıt {stamp(item["source_start"])} – {stamp(item["source_end"])}</small><p>{desc}</p>'
     for r in files:
         if r["passage"]!=label:continue
